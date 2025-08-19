@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: frea-postgres
+    environment:
+      POSTGRES_DB: frea_db
+      POSTGRES_USER: frea_user
+      POSTGRES_PASSWORD: frea_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./frea-v3/prisma/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - frea-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U frea_user -d frea_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API (frea-v3)
+  backend:
+    build:
+      context: ./frea-v3
+      dockerfile: Dockerfile
+    container_name: frea-backend
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://frea_user:frea_password@postgres:5432/frea_db
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./frea-v3:/app
+      - /app/node_modules
+    networks:
+      - frea-network
+    command: npm run start:dev
+
+  # Frontend (frea-client)
+  frontend:
+    build:
+      context: ./frea-client
+      dockerfile: Dockerfile
+    container_name: frea-frontend
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+    ports:
+      - "3004:3004"
+    depends_on:
+      - backend
+    volumes:
+      - ./frea-client:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - frea-network
+    command: npm run dev
+
+volumes:
+  postgres_data:
+
+networks:
+  frea-network:
+    driver: bridge

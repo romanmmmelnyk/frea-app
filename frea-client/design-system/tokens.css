@@ -1,0 +1,50 @@
+:root {
+  /* Colors */
+  --color-brand-primary: #4F56E5;
+  --color-brand-primary-hover: #434BD4;
+  --color-brand-primary-active: #3B43C2;
+  --color-brand-primary-on: #FFFFFF;
+  
+  --color-accent-purple: #A78BFA;
+  --color-accent-blue: #60A5FA;
+  
+  --color-surface-base: #FFFFFF;
+  --color-surface-subtle: #F7F7FB;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-divider: rgba(15, 23, 42, 0.08);
+  --color-surface-divider-hover: rgba(15, 23, 42, 0.12);
+  
+  --color-text-high: #0F172A;
+  --color-text-med: rgba(15, 23, 42, 0.72);
+  --color-text-muted: rgba(15, 23, 42, 0.56);
+  --color-text-on-primary: #FFFFFF;
+  --color-text-link: #4F56E5;
+  
+  --color-state-success: #22C55E;
+  --color-state-warning: #F59E0B;
+  --color-state-danger: #EF4444;
+  --color-state-info: #3B82F6;
+  
+  --color-frost-bg: rgba(255, 255, 255, 0.72);
+  --color-frost-border: rgba(15, 23, 42, 0.08);
+  --color-frost-blur: 24px;
+  
+  --color-gradient-hero-from: #F1D1FF;
+  --color-gradient-hero-via: #C9E7FF;
+  --color-gradient-hero-to: #E9F0FF;
+  --color-gradient-primary-from: #6B74FF;
+  --color-gradient-primary-to: #3D47C6;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
+  --shadow-md: 0 6px 20px rgba(17, 24, 39, 0.08);
+  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.10);
+}
