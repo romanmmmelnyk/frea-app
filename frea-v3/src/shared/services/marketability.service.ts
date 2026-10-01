@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 export interface MarketabilityScore {
-  overall: number; // 0-100
+  overall: number;
   grade: 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C' | 'D' | 'F';
   breakdown: {
     education: { score: number; details: string[] };
@@ -22,7 +22,6 @@ export class MarketabilityService {
       `\x1b[1m\x1b[35m🏠 Calculating marketability score for property\x1b[0m`,
     );
 
-    // Calculate individual scores
     const educationScore = this.calculateEducationScore(data.nearbyplaces);
     const transportScore = this.calculateTransportScore(
       data.transport,
@@ -35,7 +34,6 @@ export class MarketabilityService {
     const safetyScore = this.calculateSafetyScore(data.safety);
     const marketScore = this.calculateMarketScore(data.prices, data.location);
 
-    // Calculate weighted overall score
     const overall = Math.round(
       educationScore.score * 0.25 +
         transportScore.score * 0.25 +
@@ -44,11 +42,9 @@ export class MarketabilityService {
         marketScore.score * 0.15,
     );
 
-    // Determine grade and marketability
     const grade = this.getGrade(overall);
     const marketability = this.getMarketability(overall);
 
-    // Generate summary and recommendations
     const summary = this.generateSummary(overall, grade, marketability);
     const recommendations = this.generateRecommendations({
       education: educationScore,
@@ -79,7 +75,6 @@ export class MarketabilityService {
     return result;
   }
 
-  // 🏫 Education Score (25%)
   private calculateEducationScore(places: any): {
     score: number;
     details: string[];
@@ -91,7 +86,6 @@ export class MarketabilityService {
     let score = 0;
     const details: string[] = [];
 
-    // School quality and proximity
     const schools = places.schools || [];
     const universities = places.universities || [];
 
@@ -107,13 +101,11 @@ export class MarketabilityService {
           0,
         ) / schools.length;
 
-      // Rating score (0-40 points)
       if (avgSchoolRating >= 4.5) score += 40;
       else if (avgSchoolRating >= 4.0) score += 30;
       else if (avgSchoolRating >= 3.5) score += 20;
       else if (avgSchoolRating >= 3.0) score += 10;
 
-      // Proximity score (0-30 points)
       if (avgSchoolDistance <= 500) score += 30;
       else if (avgSchoolDistance <= 1000) score += 20;
       else if (avgSchoolDistance <= 1500) score += 10;
@@ -123,7 +115,6 @@ export class MarketabilityService {
       );
     }
 
-    // University access (0-30 points)
     if (universities.length > 0) {
       const avgUniDistance =
         universities.reduce(
@@ -143,7 +134,6 @@ export class MarketabilityService {
     return { score: Math.min(score, 100), details };
   }
 
-  // 🚇 Transport Score (25%)
   private calculateTransportScore(
     transport: any,
     city: string,
@@ -156,11 +146,9 @@ export class MarketabilityService {
     const details: string[] = [];
 
     if (city === 'London' && transport.nearestTubeStations) {
-      // London-specific scoring
       const tubeStations = transport.nearestTubeStations;
       const busStops = transport.nearestBusStops || [];
 
-      // Tube station proximity (0-40 points)
       if (tubeStations.length > 0) {
         const avgTubeDistance =
           tubeStations.reduce(
@@ -178,14 +166,12 @@ export class MarketabilityService {
         );
       }
 
-      // Bus connectivity (0-30 points)
       if (busStops.length >= 5) score += 30;
       else if (busStops.length >= 3) score += 20;
       else if (busStops.length >= 1) score += 10;
 
       details.push(`${busStops.length} bus stops nearby`);
 
-      // Journey times to center (0-30 points)
       const hasJourneyTimes = tubeStations.some(
         (station: any) =>
           station.destinations && station.destinations.length > 0,
@@ -195,11 +181,9 @@ export class MarketabilityService {
         details.push('Fast connections to central London');
       }
     } else {
-      // Non-London cities
       const stations = transport.stations || [];
       const busStops = transport.busStops || [];
 
-      // Station proximity (0-50 points)
       if (stations.length > 0) {
         const avgStationDistance =
           stations.reduce(
@@ -217,7 +201,6 @@ export class MarketabilityService {
         );
       }
 
-      // Bus connectivity (0-50 points)
       if (busStops.length >= 8) score += 50;
       else if (busStops.length >= 5) score += 35;
       else if (busStops.length >= 3) score += 20;
@@ -229,7 +212,6 @@ export class MarketabilityService {
     return { score: Math.min(score, 100), details };
   }
 
-  // 🏛️ Location Score (20%)
   private calculateLocationScore(
     location: any,
     prices: any,
@@ -237,7 +219,6 @@ export class MarketabilityService {
     let score = 0;
     const details: string[] = [];
 
-    // Borough prestige (London only)
     if (location?.city === 'London' && prices?.area) {
       const boroughScore = this.getBoroughScore(prices.area);
       score += boroughScore;
@@ -246,29 +227,26 @@ export class MarketabilityService {
       );
     }
 
-    // City status
     const cityScore = this.getCityScore(location?.city);
     score += cityScore;
     details.push(
       `${location?.city || 'Unknown city'} status: ${this.getCityDescription(location?.city)}`,
     );
 
-    // Area development potential
     if (prices?.source === 'london_borough') {
-      score += 20; // London boroughs have good development potential
+      score += 20;
       details.push('High development potential in London borough');
     } else if (prices?.source === 'ons_city') {
-      score += 15; // Major cities have good potential
+      score += 15;
       details.push('Good development potential in major city');
     } else {
-      score += 10; // Other areas
+      score += 10;
       details.push('Standard development potential');
     }
 
     return { score: Math.min(score, 100), details };
   }
 
-  // 🚨 Safety Score (15%)
   private calculateSafetyScore(safety: any): {
     score: number;
     details: string[];
@@ -283,7 +261,6 @@ export class MarketabilityService {
     const totalCrimes = safety.totalCrimes;
     const riskLevel = safety.riskLevel || 'Medium';
 
-    // Crime rate scoring (0-60 points)
     if (totalCrimes === 0) {
       score += 60;
       details.push('No reported crimes - excellent safety');
@@ -304,7 +281,6 @@ export class MarketabilityService {
       details.push('High crime rate - safety concerns');
     }
 
-    // Risk level adjustment (0-40 points)
     if (riskLevel === 'Low') score += 40;
     else if (riskLevel === 'Medium') score += 25;
     else if (riskLevel === 'High') score += 10;
@@ -314,7 +290,6 @@ export class MarketabilityService {
     return { score: Math.min(score, 100), details };
   }
 
-  // 💰 Market Score (15%)
   private calculateMarketScore(
     prices: any,
     location: any,
@@ -326,7 +301,6 @@ export class MarketabilityService {
     let score = 0;
     const details: string[] = [];
 
-    // Data source quality
     if (prices.source === 'london_borough') {
       score += 30;
       details.push('High-quality London borough data');
@@ -338,25 +312,23 @@ export class MarketabilityService {
       details.push('Basic market data available');
     }
 
-    // Price competitiveness (estimated)
     if (prices.rent?.all?.average) {
       const avgRent = prices.rent.all.average;
       if (avgRent >= 2000) {
-        score += 40; // Premium market
+        score += 40;
         details.push('Premium rental market - high demand');
       } else if (avgRent >= 1500) {
-        score += 35; // Mid-high market
+        score += 35;
         details.push('Strong rental market - good demand');
       } else if (avgRent >= 1000) {
-        score += 30; // Mid market
+        score += 30;
         details.push('Stable rental market - steady demand');
       } else {
-        score += 25; // Lower market
+        score += 25;
         details.push('Affordable rental market - broad appeal');
       }
     }
 
-    // Market stability
     if (prices.granularity === 'borough') {
       score += 30;
       details.push('Borough-level precision - stable market');
@@ -371,7 +343,6 @@ export class MarketabilityService {
     return { score: Math.min(score, 100), details };
   }
 
-  // 🏆 Helper methods
   private getGrade(
     score: number,
   ): 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C' | 'D' | 'F' {
@@ -516,42 +487,36 @@ export class MarketabilityService {
   private generateRecommendations(breakdown: any): string[] {
     const recommendations: string[] = [];
 
-    // Education recommendations
     if (breakdown.education.score < 60) {
       recommendations.push(
         'Consider highlighting nearby universities or colleges if schools are limited',
       );
     }
 
-    // Transport recommendations
     if (breakdown.transport.score < 60) {
       recommendations.push(
         'Emphasize walking/cycling routes or car accessibility',
       );
     }
 
-    // Location recommendations
     if (breakdown.location.score < 60) {
       recommendations.push(
         'Highlight area regeneration plans or upcoming developments',
       );
     }
 
-    // Safety recommendations
     if (breakdown.safety.score < 60) {
       recommendations.push(
         'Focus on security features and community initiatives',
       );
     }
 
-    // Market recommendations
     if (breakdown.market.score < 60) {
       recommendations.push(
         'Consider competitive pricing and marketing strategies',
       );
     }
 
-    // General recommendations
     if (breakdown.overall < 70) {
       recommendations.push(
         'Professional photography and staging could improve marketability',

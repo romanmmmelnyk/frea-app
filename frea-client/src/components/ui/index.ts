@@ -1,4 +1,3 @@
-// UI Components exports
 export { AuthDebug } from '../AuthDebug';
 export { AuthStatus } from '../AuthStatus';
 export { AppNavbar } from '../AppNavbar';

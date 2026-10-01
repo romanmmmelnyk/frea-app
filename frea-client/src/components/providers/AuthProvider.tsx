@@ -14,14 +14,12 @@ export function AuthProvider({ children }: React.PropsWithChildren<AuthProviderP
   useEffect(() => {
     console.log('🔧 AuthProvider: Initializing auth state...');
     
-    // Initialize auth state when the app starts
     initialize().catch((error) => {
       console.error('💥 AuthProvider: Initialization failed:', error);
       setHasError(true);
     });
   }, [initialize]);
 
-  // Handle auth errors
   useEffect(() => {
     if (error && !hasError) {
       console.error('🚨 Auth error detected:', error);
@@ -29,7 +27,6 @@ export function AuthProvider({ children }: React.PropsWithChildren<AuthProviderP
     }
   }, [error, hasError]);
 
-  // Show error state if auth fails completely
   if (hasError && !isInitialized) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-[color:var(--color-surface-base)]">

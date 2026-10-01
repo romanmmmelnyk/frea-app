@@ -19,7 +19,6 @@ interface CommandPaletteProps {
   onClose: () => void;
 }
 
-// Context for managing command palette state
 interface CommandPaletteContextType {
   isOpen: boolean;
   open: () => void;
@@ -48,7 +47,6 @@ export function CommandPaletteProvider({ children }: CommandPaletteProviderProps
   const close = () => setIsOpen(false);
   const toggle = () => setIsOpen(!isOpen);
 
-  // Handle Cmd+K shortcut globally
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -76,7 +74,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  // Memoize command items to prevent infinite re-renders
   const commandItems = useCallback(() => [
     {
       id: 'new-chat',
@@ -106,8 +103,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       description: 'Select a location or address',
       icon: MapPin,
       action: () => {
-        // This would open the address picker modal
-        // For now, we'll navigate to a demo page
         router.push('/app');
         onClose();
       },
@@ -115,7 +110,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     }
   ], [router, onClose]);
 
-  // Filter items based on query
   useEffect(() => {
     const items = commandItems();
     
@@ -137,7 +131,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     setSelectedIndex(0);
   }, [query, commandItems]);
 
-  // Handle keyboard navigation
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (!isOpen) return;
 
@@ -169,13 +162,11 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
 
 
-  // Handle command palette specific keyboard events
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  // Initialize filtered items and focus input when opened
   useEffect(() => {
     if (isOpen) {
       if (inputRef.current) {
@@ -191,18 +182,15 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
       
-      {/* Command Palette */}
       <div className="flex min-h-full items-start justify-center p-4 pt-[20vh]">
         <div className="w-full max-w-2xl">
           <div className="bg-white rounded-xl shadow-2xl border border-[color:var(--color-surface-divider)] overflow-hidden">
-            {/* Header */}
             <div className="flex items-center gap-3 p-4 border-b border-[color:var(--color-surface-divider)]">
               <div className="flex items-center gap-2 text-[color:var(--color-text-muted)]">
                 <Command size={16} />
@@ -224,7 +212,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               </Button>
             </div>
 
-            {/* Search Input */}
             <div className="p-4 border-b border-[color:var(--color-surface-divider)]">
               <div className="relative">
                 <Search 
@@ -243,7 +230,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               </div>
             </div>
 
-            {/* Command List */}
             <div className="max-h-96 overflow-y-auto">
               {filteredItems.length === 0 ? (
                 <div className="p-8 text-center text-[color:var(--color-text-muted)]">
@@ -289,7 +275,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               )}
             </div>
 
-            {/* Footer */}
             <div className="p-4 bg-[color:var(--color-surface-subtle)] border-t border-[color:var(--color-surface-divider)]">
               <div className="flex items-center justify-between text-xs text-[color:var(--color-text-muted)]">
                 <div className="flex items-center gap-4">

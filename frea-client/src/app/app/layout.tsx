@@ -26,7 +26,6 @@ export default function AppLayout({
             </main>
           </div>
           
-          {/* 2FA Prompt - Fixed positioned */}
           <TwoFactorPrompt
             isVisible={showPrompt}
             onDismiss={dismissPrompt}

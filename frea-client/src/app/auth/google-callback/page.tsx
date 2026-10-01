@@ -15,7 +15,6 @@ export default function GoogleCallbackPage() {
   useEffect(() => {
     const handleGoogleCallback = async () => {
       try {
-        // Check if we have the success parameters
         const googleAuth = searchParams.get('googleAuth');
         const email = searchParams.get('email');
         const error = searchParams.get('error');
@@ -30,21 +29,17 @@ export default function GoogleCallbackPage() {
         }
 
         if (googleAuth === 'success' && email) {
-          // Check if we have the access token in cookies
           const accessToken = getCookie('accessToken');
           
           if (accessToken) {
-            // Set the user in the auth store
             setAccessToken(accessToken);
-            setUser({ id: 'temp', email }); // We'll get the real user data on next page load
+            setUser({ id: 'temp', email });
             
             setStatus('success');
             setMessage('Successfully authenticated with Google! Redirecting...');
             
-            // Clear the temporary access token cookie
             deleteCookie('accessToken');
             
-            // Redirect to app
             setTimeout(() => {
               router.push('/app');
             }, 1500);
@@ -75,7 +70,6 @@ export default function GoogleCallbackPage() {
     handleGoogleCallback();
   }, [searchParams, router, setAccessToken, setUser]);
 
-  // Helper function to get cookie value
   const getCookie = (name: string): string | null => {
     if (typeof document === 'undefined') return null;
     
@@ -87,7 +81,6 @@ export default function GoogleCallbackPage() {
     return null;
   };
 
-  // Helper function to delete cookie
   const deleteCookie = (name: string) => {
     if (typeof document === 'undefined') return;
     

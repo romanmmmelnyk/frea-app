@@ -64,7 +64,6 @@ export class EstimateController {
       );
       const relativePath = `${city}/${filename}`;
       
-      // Check if data already exists
       const existingData = this.fileService.checkIfFileExists(relativePath);
       if (existingData) {
         return {
@@ -76,11 +75,9 @@ export class EstimateController {
         };
       }
 
-      // Generate new data
       const location = await this.getLocation(dto);
       const data = await this.estimateService.parseData(location);
       
-      // Save to file
       this.fileService.createJson({ filename, city }, data);
 
       return {
@@ -114,7 +111,6 @@ export class EstimateController {
     description: 'Invalid request data or processing failure',
   })
   async estimate(@Body() dto: AddressRequestDto): Promise<EstimateResponseDto> {
-    // logging
     console.log(`\x1b[1m\x1b[36m📍 Incoming estimate request for:\x1b[0m
 \x1b[33m→ City:\x1b[0m ${dto.city}
 \x1b[33m→ Address:\x1b[0m ${dto.address}

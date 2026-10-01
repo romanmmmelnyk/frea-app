@@ -1,7 +1,3 @@
-// London postcode districts mapped to boroughs with rental averages
-// Data structure matches ONS format: room, studio, all (flat)
-// Based on real market data and postcode patterns
-
 export interface LondonBoroughData {
   borough: string;
   rent: {
@@ -26,7 +22,6 @@ export interface LondonBoroughData {
 }
 
 export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
-  // Westminster
   SW1: {
     borough: 'Westminster',
     rent: {
@@ -314,7 +309,6 @@ export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
     description: 'West Kensington, residential',
   },
 
-  // Tower Hamlets
   E1: {
     borough: 'Tower Hamlets',
     rent: {
@@ -734,7 +728,6 @@ export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
     description: 'Olympic Park, new development area',
   },
 
-  // North London
   N1: {
     borough: 'Islington',
     rent: {
@@ -1220,7 +1213,6 @@ export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
     description: 'Wood Green, diverse and developing',
   },
 
-  // Camden
   NW1: {
     borough: 'Camden',
     rent: {
@@ -1464,7 +1456,6 @@ export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
     description: 'Golders Green, Jewish community',
   },
 
-  // West London
   W3: {
     borough: 'Ealing',
     rent: {
@@ -1598,7 +1589,6 @@ export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
     description: 'West Ealing, residential and developing',
   },
 
-  // Lambeth
   SW2: {
     borough: 'Lambeth',
     rent: {
@@ -1820,7 +1810,6 @@ export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
     description: 'Raynes Park, residential and family-friendly',
   },
 
-  // South London
   SE1: {
     borough: 'Southwark',
     rent: {
@@ -2439,7 +2428,6 @@ export const LONDON_POSTCODE_MAP: Record<string, LondonBoroughData> = {
   },
 };
 
-// Helper function to get borough data from postcode
 export function getLondonBoroughFromPostcode(
   postcode: string,
 ): LondonBoroughData | null {
@@ -2447,7 +2435,6 @@ export function getLondonBoroughFromPostcode(
   return LONDON_POSTCODE_MAP[district] || null;
 }
 
-// Helper function to check if postcode is in London
 export function isLondonPostcode(postcode: string): boolean {
   const district = postcode.substring(0, 3).toUpperCase();
   return district in LONDON_POSTCODE_MAP;

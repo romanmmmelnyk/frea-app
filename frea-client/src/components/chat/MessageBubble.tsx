@@ -49,7 +49,6 @@ export function MessageBubble({
   const [showCursor, setShowCursor] = useState(true);
   const processedContentRef = useRef<string>('');
 
-  // Blinking cursor effect
   useEffect(() => {
     if (isTyping) {
       const cursorInterval = setInterval(() => {
@@ -59,14 +58,11 @@ export function MessageBubble({
     }
   }, [isTyping]);
 
-  // Handle typing animation for assistant messages
   useEffect(() => {
     if (role === 'assistant' && content && !isStreaming) {
-      // Check if this is a new message (no typing animation for existing ones)
       const isNewMessage = content !== processedContentRef.current;
       
       if (isNewMessage) {
-        // Start typing animation for new messages
         setIsTyping(true);
         setDisplayedContent('');
         processedContentRef.current = content;
@@ -81,22 +77,19 @@ export function MessageBubble({
             setShowCursor(false);
             clearInterval(typeInterval);
           }
-        }, 15); // Faster typing speed: 15ms per character
+        }, 15);
 
         return () => clearInterval(typeInterval);
       } else {
-        // For existing messages, show content immediately
         setDisplayedContent(content);
         setIsTyping(false);
         setShowCursor(false);
       }
     } else if (role === 'assistant' && isStreaming) {
-      // For thinking messages, show full content immediately
       setDisplayedContent(content);
       setIsTyping(false);
       setShowCursor(false);
     } else {
-      // For user messages or system messages, show content immediately
       setDisplayedContent(content);
       setIsTyping(false);
       setShowCursor(false);

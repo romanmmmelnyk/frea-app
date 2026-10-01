@@ -31,7 +31,6 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/contexts/ThemeContext';
 
-// Custom Checkbox Component
 function CustomCheckbox({ 
   checked, 
   onChange, 
@@ -67,7 +66,6 @@ function CustomCheckbox({
   );
 }
 
-// Custom Toggle Component
 function CustomToggle({ 
   checked, 
   onChange, 
@@ -103,7 +101,6 @@ function CustomToggle({
   );
 }
 
-// Custom Language Selector Component
 function CustomLanguageSelector({ 
   value, 
   onChange 
@@ -136,7 +133,6 @@ function CustomLanguageSelector({
   );
 }
 
-// Custom Selection Component
 function CustomSelect({ 
   value, 
   onChange, 
@@ -197,7 +193,6 @@ export default function SettingsPage() {
   const [twoFactorStatus, setTwoFactorStatus] = useState<any>(null);
   const [isLoading2FA, setIsLoading2FA] = useState(false);
   
-  // Additional preferences
   const [notifications, setNotifications] = useState({
     email: true,
     push: true,
@@ -209,7 +204,6 @@ export default function SettingsPage() {
     analyticsEnabled: true
   });
 
-  // Additional user information for better property insights
   const [additionalInfo, setAdditionalInfo] = useState({
     investmentGoals: '',
     preferredPropertyTypes: [] as string[],
@@ -218,7 +212,6 @@ export default function SettingsPage() {
     experienceLevel: ''
   });
 
-  // Section expansion state
   const [isInvestmentProfileExpanded, setIsInvestmentProfileExpanded] = useState(false);
 
   useEffect(() => {
@@ -268,7 +261,6 @@ export default function SettingsPage() {
       const newStatus = !twoFactorStatus.twoFactorEnabled;
       await enableTwoFactor(newStatus);
       
-      // Reload 2FA status
       const status = await getTwoFactorStatus();
       setTwoFactorStatus(status);
     } catch (error) {
@@ -280,17 +272,13 @@ export default function SettingsPage() {
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8 max-w-6xl">
-      {/* Header */}
       <div className="mb-6 sm:mb-8">
         <h1 className="text-2xl sm:text-3xl font-bold text-[color:var(--color-text-high)]">Settings</h1>
         <p className="text-[color:var(--color-text-med)] mt-2">Manage your account preferences and security settings</p>
       </div>
 
-      {/* Main Content - Responsive Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        {/* Left Column - Main Settings */}
         <div className="lg:col-span-2 space-y-6 sm:space-y-8">
-          {/* Appearance Section */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-[color:var(--color-accent-purple)]/20 rounded-full flex items-center justify-center">
@@ -340,7 +328,6 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Account Information Section */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-[color:var(--color-state-info)]/20 rounded-full flex items-center justify-center">
@@ -351,7 +338,6 @@ export default function SettingsPage() {
             
             <div className="p-6 bg-[color:var(--color-surface-base)] rounded-xl border border-[color:var(--color-surface-divider)] shadow-sm">
               <div className="space-y-6">
-                {/* Avatar Upload */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
                   <div className="flex-shrink-0">
                     <AvatarUpload currentAvatar={user?.avatar} />
@@ -366,7 +352,6 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                {/* Email Section */}
                 <div className="space-y-2">
                   <Label className="text-[color:var(--color-text-high)]">Email Address</Label>
                   <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
@@ -385,7 +370,6 @@ export default function SettingsPage() {
                   </p>
                 </div>
                 
-                {/* Name and Phone Fields */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="firstName" className="text-[color:var(--color-text-high)]">First Name</Label>
@@ -459,7 +443,6 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Additional Information Section */}
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
@@ -587,7 +570,6 @@ export default function SettingsPage() {
             )}
           </div>
 
-          {/* Two-Factor Authentication Section */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-[color:var(--color-state-success)]/20 rounded-full flex items-center justify-center">
@@ -673,9 +655,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* Right Column - Additional Settings */}
         <div className="space-y-8">
-          {/* Notifications Section */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-[color:var(--color-state-info)]/20 rounded-full flex items-center justify-center">
@@ -710,7 +690,6 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Privacy Section */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-[color:var(--color-state-warning)]/20 rounded-full flex items-center justify-center">
@@ -745,7 +724,6 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Quick Actions */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-[color:var(--color-accent-blue)]/20 rounded-full flex items-center justify-center">

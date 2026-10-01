@@ -75,7 +75,6 @@ export function Skeleton({
     );
   }
 
-  // Default rounded variant
   return (
     <div
       className={cn(
@@ -87,11 +86,9 @@ export function Skeleton({
   );
 }
 
-// Specialized skeleton components
 export function ChatSkeleton() {
   return (
     <div className="space-y-4 p-4">
-      {/* User message skeleton */}
       <div className="flex justify-end">
         <div className="max-w-xs">
           <Skeleton variant="text" width="w-32" />
@@ -101,7 +98,6 @@ export function ChatSkeleton() {
         </div>
       </div>
       
-      {/* Assistant message skeleton */}
       <div className="flex justify-start">
         <div className="max-w-xs">
           <div className="flex items-start gap-3">
@@ -114,7 +110,6 @@ export function ChatSkeleton() {
         </div>
       </div>
       
-      {/* Another user message */}
       <div className="flex justify-end">
         <div className="max-w-xs">
           <Skeleton variant="text" width="w-24" />

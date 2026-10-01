@@ -3,27 +3,23 @@ import { useAuthStore } from '@/stores/authStore';
 import { AuthErrorHandler, AuthError } from '@/lib/auth-errors';
 
 export interface UseEnhancedAuthReturn {
-  // State
   user: any;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: AuthError | null;
   
-  // Auth operations
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, firstName?: string, lastName?: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (updateData: { firstName?: string; lastName?: string }) => Promise<void>;
   googleLogin: () => void;
   
-  // Error handling
   clearError: () => void;
   getFieldError: (field: string) => string | null;
   getSuggestions: () => string[];
   isRetryable: () => boolean;
   getRetryDelay: () => number;
   
-  // Utility
   retry: () => Promise<void>;
   lastOperation: 'login' | 'signup' | 'logout' | 'updateProfile' | null;
   lastOperationData: any;
@@ -47,7 +43,6 @@ export function useEnhancedAuth(): UseEnhancedAuthReturn {
   const [lastOperation, setLastOperation] = useState<'login' | 'signup' | 'logout' | 'updateProfile' | null>(null);
   const [lastOperationData, setLastOperationData] = useState<any>(null);
 
-  // Sync store error with local error state
   useEffect(() => {
     if (storeError) {
       setError(AuthErrorHandler.getError(storeError));

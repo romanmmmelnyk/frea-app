@@ -28,7 +28,6 @@ export function AppNavbar() {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Close user menu when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
@@ -58,9 +57,7 @@ export function AppNavbar() {
 
   return (
     <>
-      {/* Desktop App Navigation */}
       <header className="h-16 border-b border-[color:var(--color-surface-divider)] bg-[color:var(--color-surface-elevated)] px-6 flex items-center justify-between">
-        {/* Search bar */}
         <div className="flex-1 max-w-md">
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[color:var(--color-text-muted)]" />
@@ -81,9 +78,7 @@ export function AppNavbar() {
           </div>
         </div>
 
-        {/* Right side actions */}
         <div className="flex items-center space-x-3">
-          {/* Notifications */}
           <Button
             variant="ghost"
             size="sm"
@@ -92,7 +87,6 @@ export function AppNavbar() {
             <Bell size={20} />
           </Button>
 
-          {/* User menu with click dropdown */}
           <div className="relative" ref={userMenuRef}>
             <div 
               className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-[color:var(--color-surface-subtle)] cursor-pointer transition-colors"
@@ -118,14 +112,11 @@ export function AppNavbar() {
               </svg>
             </div>
             
-            {/* Click dropdown */}
             {isUserMenuOpen && (
               <div className="absolute right-0 top-full mt-1 w-48 bg-[color:var(--color-surface-elevated)] border border-[color:var(--color-surface-divider)] rounded-lg shadow-xl z-[9999]">
-                {/* Arrow pointer */}
                 <div className="absolute -top-2 right-4 w-4 h-4 bg-[color:var(--color-surface-elevated)] border-l border-t border-[color:var(--color-surface-divider)] transform rotate-45"></div>
                 
                 <div className="py-2 relative">
-                  {/* User info */}
                   <div className="px-4 py-3 border-b border-[color:var(--color-surface-divider)]">
                     <p className="text-sm font-medium text-[color:var(--color-text-high)]">
                       {user?.firstName || 'User'}
@@ -135,7 +126,6 @@ export function AppNavbar() {
                     </p>
                   </div>
                   
-                  {/* Settings */}
                   <Link href="/app/settings">
                     <div 
                       className="px-4 py-2 hover:bg-[color:var(--color-surface-subtle)] cursor-pointer transition-colors"
@@ -148,7 +138,6 @@ export function AppNavbar() {
                     </div>
                   </Link>
                   
-                  {/* Sign out */}
                   <div 
                     onClick={() => {
                       setIsUserMenuOpen(false);
@@ -167,7 +156,6 @@ export function AppNavbar() {
           </div>
         </div>
 
-        {/* Mobile menu button */}
         <div className="lg:hidden">
           <Button
             variant="ghost"
@@ -180,19 +168,15 @@ export function AppNavbar() {
         </div>
       </header>
 
-      {/* Mobile menu overlay */}
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50">
-          {/* Backdrop */}
           <div 
             className="absolute inset-0 bg-[color:var(--color-surface-base)]/80 backdrop-blur-sm"
             onClick={toggleMobileMenu}
           />
           
-          {/* Menu content */}
           <div className="absolute right-0 top-0 h-full w-80 bg-[color:var(--color-surface-elevated)] border-l border-[color:var(--color-surface-divider)] shadow-[var(--shadow-lg)]">
             <div className="p-4">
-              {/* Close button */}
               <div className="flex justify-end mb-6">
                 <Button
                   variant="ghost"
@@ -204,7 +188,6 @@ export function AppNavbar() {
                 </Button>
               </div>
 
-              {/* User info */}
               <div className="mb-6 p-4 bg-[color:var(--color-surface-subtle)] rounded-lg">
                 <div className="flex items-center space-x-3">
                   <div className="w-12 h-12 bg-[color:var(--color-brand-primary)] rounded-full flex items-center justify-center">
@@ -225,9 +208,7 @@ export function AppNavbar() {
                 </div>
               </div>
 
-              {/* Mobile navigation */}
               <div className="space-y-2">
-                {/* New Chat Button */}
                 <Link href="/app/new-chat" onClick={toggleMobileMenu}>
                   <Button className="w-full justify-start bg-[color:var(--color-brand-primary)] hover:bg-[color:var(--color-brand-primary-hover)] text-[color:var(--color-brand-primary-on)]">
                     <Plus size={16} className="mr-3" />
@@ -235,7 +216,6 @@ export function AppNavbar() {
                   </Button>
                 </Link>
 
-                {/* Recent Chats */}
                 <Link href="/app/chats" onClick={toggleMobileMenu}>
                   <Button variant="ghost" className="w-full justify-start">
                     <MessageSquare size={16} className="mr-3" />
@@ -243,7 +223,6 @@ export function AppNavbar() {
                   </Button>
                 </Link>
 
-                {/* Settings */}
                 <Link href="/app/settings" onClick={toggleMobileMenu}>
                   <Button variant="ghost" className="w-full justify-start">
                     <Settings size={16} className="mr-3" />
@@ -251,7 +230,6 @@ export function AppNavbar() {
                   </Button>
                 </Link>
 
-                {/* Billing */}
                 <Link href="/app/billing" onClick={toggleMobileMenu}>
                   <Button variant="ghost" className="w-full justify-start">
                     <CreditCard size={16} className="mr-3" />
@@ -259,7 +237,6 @@ export function AppNavbar() {
                   </Button>
                 </Link>
                 
-                {/* Sign Out */}
                 <Button 
                   variant="outline" 
                   onClick={handleLogout}

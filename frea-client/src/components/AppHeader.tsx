@@ -13,7 +13,6 @@ export function AppHeader() {
 
   return (
     <header className="h-16 border-b border-[color:var(--color-surface-divider)] bg-[color:var(--color-surface-elevated)] px-6 flex items-center justify-between">
-      {/* Search bar */}
       <div className="flex-1 max-w-md">
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[color:var(--color-text-muted)]" />
@@ -34,9 +33,7 @@ export function AppHeader() {
         </div>
       </div>
 
-      {/* Right side actions */}
       <div className="flex items-center space-x-3">
-        {/* Notifications */}
         <Button
           variant="ghost"
           size="sm"
@@ -45,7 +42,6 @@ export function AppHeader() {
           <Bell size={20} />
         </Button>
 
-        {/* User menu */}
         <div className="relative">
           <Button
             variant="ghost"
@@ -66,7 +62,6 @@ export function AppHeader() {
           </Button>
         </div>
 
-        {/* Sign out */}
         <Link href="/auth/signin">
           <Button
             variant="outline"

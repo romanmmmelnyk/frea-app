@@ -24,7 +24,6 @@ export function Composer({
   const [isFocused, setIsFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Preserve input on focus
   useEffect(() => {
     if (isFocused && textareaRef.current) {
       textareaRef.current.focus();

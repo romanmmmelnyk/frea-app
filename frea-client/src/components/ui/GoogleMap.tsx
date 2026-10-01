@@ -26,11 +26,9 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
   const [shouldRenderMap, setShouldRenderMap] = useState(false);
   const [currentAddress, setCurrentAddress] = useState<string>('');
 
-  // London coordinates
   const defaultCenter: MapPosition = { lat: 51.5074, lng: -0.1278 };
   const mapCenter = center || defaultCenter;
 
-  // Wait for component to be fully mounted
   useEffect(() => {
     const timer = setTimeout(() => {
       setShouldRenderMap(true);
@@ -39,7 +37,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
     return () => clearTimeout(timer);
   }, []);
 
-  // Initialize map when ready
   useEffect(() => {
     if (!shouldRenderMap || !mapRef.current || !window.google?.maps || isInitializing) {
       return;
@@ -50,7 +47,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
         setIsInitializing(true);
         setMapError(null);
 
-        // Create map instance with modern styling
         const map = new window.google.maps.Map(mapRef.current!, {
           center: mapCenter,
           zoom: 15,
@@ -64,7 +60,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
             style: window.google.maps.ZoomControlStyle.SMALL
           },
           styles: [
-            // Modern, clean styling
             {
               featureType: 'all',
               elementType: 'labels.text.fill',
@@ -169,15 +164,12 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
 
         mapInstanceRef.current = map;
 
-        // Add map click listener for address selection
         map.addListener('click', (event: any) => {
           const lat = event.latLng.lat();
           const lng = event.latLng.lng();
           
-          // Update map center to clicked location
           map.setCenter(event.latLng);
           
-          // Get address for the clicked location
           if (onAddressUpdate) {
             const geocoder = new window.google.maps.Geocoder();
             geocoder.geocode({ location: event.latLng }, (results, status) => {
@@ -190,7 +182,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
           }
         });
 
-        // Add map drag listener for continuous address updates
         map.addListener('dragend', () => {
           const center = map.getCenter();
           if (center && onAddressUpdate) {
@@ -208,7 +199,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
           }
         });
 
-        // Map is ready
         map.addListener('idle', () => {
           setIsMapReady(true);
         });
@@ -223,7 +213,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
 
     setTimeout(initializeMap, 100);
 
-    // Cleanup
     return () => {
       if (mapInstanceRef.current) {
         try {
@@ -235,7 +224,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
     };
   }, [shouldRenderMap, mapCenter, onAddressUpdate, isInitializing]);
 
-  // Update map center when center prop changes
   useEffect(() => {
     if (mapInstanceRef.current && center && !mapError && isMapReady) {
       try {
@@ -248,7 +236,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
     }
   }, [center, mapError, isMapReady]);
 
-  // Render map in portal
   const renderMap = () => {
     if (!shouldRenderMap || !window.google?.maps) {
       return null;
@@ -260,7 +247,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
         className="w-full h-full bg-gray-100 rounded-lg overflow-hidden relative"
         style={{ height: '50vh', position: 'relative' }}
       >
-        {/* Map content only - no markers here */}
       </div>,
       containerRef.current || document.body
     );
@@ -307,7 +293,6 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
         </div>
       )}
 
-      {/* Instructions */}
       {isMapReady && !currentAddress && (
         <div className="absolute top-4 left-4 right-4 z-20">
           <div className="bg-blue-50/95 backdrop-blur-sm rounded-lg p-3 shadow-lg border border-blue-200">
@@ -317,34 +302,25 @@ export function GoogleMap({ className, onMarkerDrag, onAddressUpdate, center }: 
         </div>
       )}
 
-      {/* Central Marker - Always visible when map is ready */}
       {isMapReady && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
           <div className="relative">
-            {/* Outer glow ring */}
             <div className="absolute inset-0 w-16 h-16 bg-[color:var(--color-brand-primary)]/20 rounded-full blur-sm transform -translate-x-1/2 -translate-y-1/2"></div>
             
-            {/* Crosshair lines with gradient */}
             <div className="absolute left-1/2 top-0 w-0.5 h-10 bg-gradient-to-b from-[color:var(--color-brand-primary)] to-[color:var(--color-brand-primary)]/60 transform -translate-x-1/2"></div>
             <div className="absolute top-1/2 left-0 w-10 h-0.5 bg-gradient-to-r from-[color:var(--color-brand-primary)] to-[color:var(--color-brand-primary)]/60 transform -translate-y-1/2"></div>
             
-            {/* Center dot with modern design */}
             <div className="relative">
-              {/* Outer ring */}
               <div className="w-6 h-6 bg-white rounded-full shadow-lg border-2 border-[color:var(--color-brand-primary)]"></div>
-              {/* Inner dot */}
               <div className="absolute inset-1 w-4 h-4 bg-[color:var(--color-brand-primary)] rounded-full"></div>
-              {/* Highlight */}
               <div className="absolute inset-1 w-2 h-2 bg-white/60 rounded-full transform translate-x-0.5 translate-y-0.5"></div>
             </div>
             
-            {/* Subtle pulse animation */}
             <div className="absolute inset-0 w-6 h-6 border-2 border-[color:var(--color-brand-primary)]/30 rounded-full animate-ping"></div>
           </div>
         </div>
       )}
 
-      {/* Render map in portal */}
       {renderMap()}
     </div>
   );

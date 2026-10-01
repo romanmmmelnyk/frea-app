@@ -66,12 +66,11 @@ export class AuthController {
     try {
       const result = await this.authService.signup(signupDto);
       
-      // Set refresh token in httpOnly cookie
       res.cookie('refreshToken', result.accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        maxAge: 7 * 24 * 60 * 60 * 1000,
         path: '/',
       });
 
@@ -105,12 +104,11 @@ export class AuthController {
     try {
       const result = await this.authService.login(loginDto);
       
-      // Set refresh token in httpOnly cookie
       res.cookie('refreshToken', result.accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        maxAge: 7 * 24 * 60 * 60 * 1000,
         path: '/',
       });
 
@@ -145,7 +143,6 @@ export class AuthController {
     try {
       await this.authService.logout(user.sub);
       
-      // Clear refresh token cookie
       res.clearCookie('refreshToken', { path: '/' });
       
       return { message: 'Logged out successfully' };
@@ -236,7 +233,7 @@ export class AuthController {
       }
     },
     limits: {
-      fileSize: 5 * 1024 * 1024 // 5MB
+      fileSize: 5 * 1024 * 1024
     }
   }))
   async uploadAvatar(
@@ -253,7 +250,6 @@ export class AuthController {
         fieldname: file.fieldname
       });
 
-      // Check if file was properly uploaded
       if (!file) {
         throw new HttpException('No file received', HttpStatus.BAD_REQUEST);
       }
@@ -275,7 +271,6 @@ export class AuthController {
     } catch (error) {
       console.error('❌ Avatar upload error:', error);
       
-      // Clean up the uploaded file from the server if there was an error
       if (file && file.filename) {
         try {
           await this.authService.deleteFile(file.path);
@@ -350,7 +345,6 @@ export class AuthController {
   })
   async refreshToken(@Res({ passthrough: true }) res: Response): Promise<AuthResponseDto> {
     try {
-      // Extract refresh token from cookies
       const refreshToken = res.req.cookies?.refreshToken;
       
       if (!refreshToken) {
@@ -360,22 +354,19 @@ export class AuthController {
         );
       }
 
-      // Verify and decode the refresh token to get user ID
       const decoded = await this.authService.verifyToken(refreshToken);
       const result = await this.authService.refreshToken(decoded.sub);
       
-      // Set new refresh token in cookie
       res.cookie('refreshToken', result.accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        maxAge: 7 * 24 * 60 * 60 * 1000,
         path: '/',
       });
 
       return result;
     } catch (error) {
-      // Clear invalid refresh token
       res.clearCookie('refreshToken', { path: '/' });
       
       if (error instanceof HttpException) {

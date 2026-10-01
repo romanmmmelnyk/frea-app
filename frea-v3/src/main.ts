@@ -39,7 +39,6 @@ async function bootstrap() {
       'http://127.0.0.1:3000'
     ];
     
-    // Add production origins if needed
     if (process.env.ALLOWED_ORIGINS) {
       allowedOrigins.push(...process.env.ALLOWED_ORIGINS.split(','));
     }

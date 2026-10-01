@@ -1,8 +1,8 @@
 export interface CurrentUserType {
-  sub: string; // User ID
+  sub: string;
   email: string;
-  password?: string; // Only available during login
-  iat?: number; // Token issued at
-  exp?: number; // Token expiration
+  password?: string;
+  iat?: number;
+  exp?: number;
 }
 

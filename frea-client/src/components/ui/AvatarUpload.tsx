@@ -22,25 +22,21 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Clear previous states
       setError(null);
       setSuccess(null);
 
-      // Validate file type
       const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
       if (!allowedTypes.includes(file.type)) {
         setError('Please select a JPG or PNG image file.');
         return;
       }
 
-      // Validate file size (5MB)
       const maxSize = 5 * 1024 * 1024;
       if (file.size > maxSize) {
         setError('File size must be less than 5MB.');
         return;
       }
 
-      // Create preview URL
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
     }
@@ -58,13 +54,11 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
       await uploadAvatar(file);
       setSuccess('Avatar uploaded successfully!');
       
-      // Clear preview after successful upload
       setPreviewUrl(null);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
 
-      // Clear success message after 3 seconds
       setTimeout(() => setSuccess(null), 3000);
     } catch (error) {
       console.error('Avatar upload failed:', error);
@@ -85,17 +79,14 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
   };
 
   const getAvatarUrl = (avatar: string) => {
-    // If it's a full URL, use it directly
     if (avatar.startsWith('http')) {
       return avatar;
     }
-    // Otherwise, construct the URL from the backend
     return `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/uploads/avatars/${avatar}`;
   };
 
   return (
     <div className={cn('flex flex-col items-center space-y-4', className)}>
-      {/* Error Message */}
       {error && (
         <div className="w-full p-3 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-2">
           <AlertCircle size={16} className="text-red-500 flex-shrink-0" />
@@ -103,7 +94,6 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
         </div>
       )}
 
-      {/* Success Message */}
       {success && (
         <div className="w-full p-3 bg-green-50 border border-green-200 rounded-lg flex items-center space-x-2">
           <CheckCircle size={16} className="text-green-500 flex-shrink-0" />
@@ -111,7 +101,6 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
         </div>
       )}
 
-      {/* Avatar Display */}
       <div className="relative">
         <div className="w-24 h-24 rounded-full overflow-hidden bg-[color:var(--color-surface-subtle)] border-2 border-[color:var(--color-surface-divider)]">
           {currentAvatar ? (
@@ -120,7 +109,6 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
               alt="User avatar"
               className="w-full h-full object-cover"
               onError={(e) => {
-                // Fallback to default avatar if image fails to load
                 const target = e.target as HTMLImageElement;
                 target.style.display = 'none';
                 target.nextElementSibling?.classList.remove('hidden');
@@ -137,7 +125,6 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
           )}
         </div>
 
-        {/* Upload Button Overlay */}
         <Button
           size="sm"
           variant="outline"
@@ -149,7 +136,6 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
         </Button>
       </div>
 
-      {/* File Input */}
       <input
         ref={fileInputRef}
         type="file"
@@ -158,7 +144,6 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
         className="hidden"
       />
 
-      {/* Preview and Actions */}
       {previewUrl && (
         <div className="space-y-3">
           <div className="w-32 h-32 rounded-lg overflow-hidden border border-[color:var(--color-surface-divider)]">
@@ -192,7 +177,6 @@ export function AvatarUpload({ currentAvatar, className }: AvatarUploadProps) {
         </div>
       )}
 
-      {/* Upload Instructions */}
       <div className="text-center">
         <p className="text-sm text-[color:var(--color-text-med)]">
           Click the camera icon to upload a new avatar

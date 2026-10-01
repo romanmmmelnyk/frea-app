@@ -32,7 +32,6 @@ interface ChatStore {
   isInitialized: boolean;
   useBackend: boolean;
   
-  // Chat management
   createChat: (addressData: {
     formattedAddress: string;
     lat: number;
@@ -46,25 +45,20 @@ interface ChatStore {
   setActiveChat: (id: string) => void;
   deleteChat: (id: string) => Promise<void>;
   
-  // Message management
   addMessage: (chatId: string, message: Omit<Message, 'id' | 'timestamp'>) => Promise<Message>;
   updateMessage: (chatId: string, messageId: string, updates: Partial<Message>) => Promise<void>;
   clearMessages: (chatId: string) => Promise<void>;
   
-  // Backend integration
   sendMessage: (chatId: string, content: string) => Promise<void>;
   
-  // Data synchronization
   loadChats: () => Promise<void>;
   loadChat: (chatId: string) => Promise<void>;
   syncChat: (chatId: string) => Promise<void>;
   
-  // Fallback management
   retryBackendConnection: () => Promise<void>;
   switchToLocalStorage: () => void;
 }
 
-// Thinking messages for property analysis
 const THINKING_MESSAGES = [
   "🔍 Analyzing property data...",
   "📊 Calculating ROI and yield potential...",
@@ -108,7 +102,6 @@ function getRandomThinkingMessage(): string {
   return THINKING_MESSAGES[Math.floor(Math.random() * THINKING_MESSAGES.length)];
 }
 
-// Helper function to convert backend chat to frontend chat
 function backendChatToFrontend(backendChat: BackendChat): Chat {
   return {
     ...backendChat,
@@ -121,7 +114,6 @@ function backendChatToFrontend(backendChat: BackendChat): Chat {
   };
 }
 
-// Helper function to convert frontend message to backend message
 function frontendMessageToBackend(message: Omit<Message, 'id' | 'timestamp'>): Omit<AddMessageRequest, 'chatId'> {
   return {
     role: message.role,
@@ -130,7 +122,6 @@ function frontendMessageToBackend(message: Omit<Message, 'id' | 'timestamp'>): O
   };
 }
 
-// Generate local IDs for fallback storage
 function generateLocalId(prefix: string): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 }
@@ -150,7 +141,6 @@ export const useChatStore = create<ChatStore>()(
           
           if (get().useBackend) {
             try {
-              // Try backend first
               const backendChat = await chatService.createChat(addressData as CreateChatRequest);
               const newChat = backendChatToFrontend(backendChat);
               
@@ -163,11 +153,9 @@ export const useChatStore = create<ChatStore>()(
             } catch (error) {
               console.warn('Backend chat creation failed, falling back to localStorage:', error);
               set({ useBackend: false });
-              // Fall through to localStorage
             }
           }
           
-          // Fallback to localStorage
           const newChat: Chat = {
             id: generateLocalId('chat'),
             ...addressData,
@@ -210,7 +198,6 @@ export const useChatStore = create<ChatStore>()(
             }
           }
           
-          // Remove from local state
           set((state) => ({
             chats: state.chats.filter(chat => chat.id !== id),
             activeChatId: state.activeChatId === id ? null : state.activeChatId,
@@ -225,7 +212,6 @@ export const useChatStore = create<ChatStore>()(
       
       addMessage: async (chatId, message) => {
         try {
-          // Try backend first if available
           if (get().useBackend) {
             try {
               const backendMessage = await chatService.addMessage({
@@ -238,7 +224,6 @@ export const useChatStore = create<ChatStore>()(
                 timestamp: new Date(backendMessage.timestamp),
               };
               
-              // Update local state
               set((state) => ({
                 chats: state.chats.map(chat => 
                   chat.id === chatId 
@@ -258,14 +243,12 @@ export const useChatStore = create<ChatStore>()(
             }
           }
           
-          // Fallback to localStorage
           const newMessage: Message = {
             ...message,
             id: generateLocalId('msg'),
             timestamp: new Date(),
           };
           
-          // Update local state
           set((state) => ({
             chats: state.chats.map(chat => 
               chat.id === chatId 
@@ -289,7 +272,6 @@ export const useChatStore = create<ChatStore>()(
         try {
           if (get().useBackend) {
             try {
-              // Convert updates to backend format (Date -> string)
               const backendUpdates: Partial<BackendMessage> = {};
               if (updates.role) backendUpdates.role = updates.role;
               if (updates.content) backendUpdates.content = updates.content;
@@ -302,7 +284,6 @@ export const useChatStore = create<ChatStore>()(
             }
           }
           
-          // Update local state
           set((state) => ({
             chats: state.chats.map(chat => 
               chat.id === chatId 
@@ -326,8 +307,6 @@ export const useChatStore = create<ChatStore>()(
       
       clearMessages: async (chatId) => {
         try {
-          // Clear messages on backend (this would need a backend endpoint)
-          // For now, we'll just update local state
           set((state) => ({
             chats: state.chats.map(chat => 
               chat.id === chatId 
@@ -349,21 +328,18 @@ export const useChatStore = create<ChatStore>()(
         
         try {
           console.log('📝 Adding user message...');
-          // Add user message
           await get().addMessage(chatId, {
             role: 'user',
             content,
           });
           
           console.log('🤖 Adding assistant message placeholder...');
-          // Add assistant message placeholder with thinking message
           const assistantMessage = await get().addMessage(chatId, {
             role: 'assistant',
             content: getRandomThinkingMessage(),
             isStreaming: true,
           });
           
-          // Start thinking message rotation
           let thinkingIndex = 0;
           const thinkingInterval = setInterval(() => {
             const currentChat = get().chats.find(c => c.id === chatId);
@@ -377,11 +353,10 @@ export const useChatStore = create<ChatStore>()(
                 content: THINKING_MESSAGES[thinkingIndex],
               });
             }
-          }, 2000); // Change message every 2 seconds
+          }, 2000);
           
-          // Prepare request data for backend
           const requestData = {
-            address: chat.formattedAddress.split(',')[0], // Extract street address
+            address: chat.formattedAddress.split(',')[0],
             postcode: chat.postcode,
             city: chat.city,
             country: chat.country,
@@ -389,14 +364,11 @@ export const useChatStore = create<ChatStore>()(
           };
           
           console.log('📤 Calling backend...');
-          // Call backend via chat service
           const response = await chatService.sendMessage(requestData);
           console.log('✅ Backend response received:', response);
           
-          // Clear the thinking interval
           clearInterval(thinkingInterval);
           
-          // Update the assistant message with the response
           await get().updateMessage(chatId, assistantMessage.id, {
             content: response.text,
             isStreaming: false,
@@ -407,7 +379,6 @@ export const useChatStore = create<ChatStore>()(
         } catch (error) {
           console.error('Error sending message:', error);
           
-          // Determine error message based on error type
           let errorMessage = 'Sorry, I encountered an error while processing your request. Please try again.';
           
           if (error instanceof Error) {
@@ -420,7 +391,6 @@ export const useChatStore = create<ChatStore>()(
             }
           }
           
-          // Find and update the assistant message with error
           const currentChat = get().chats.find(c => c.id === chatId);
           const assistantMessage = currentChat?.messages.find(m => 
             m.role === 'assistant' && m.isStreaming
@@ -443,7 +413,6 @@ export const useChatStore = create<ChatStore>()(
           
           if (get().useBackend) {
             try {
-              // Try backend first
               const backendChats = await chatService.getChats();
               const frontendChats = backendChats.map(backendChatToFrontend);
               
@@ -456,11 +425,9 @@ export const useChatStore = create<ChatStore>()(
             } catch (error) {
               console.warn('Backend chat loading failed, falling back to localStorage:', error);
               set({ useBackend: false });
-              // Fall through to localStorage
             }
           }
           
-          // Fallback to localStorage (chats are already loaded via persist middleware)
           set({ 
             isInitialized: true,
             useBackend: false
@@ -496,7 +463,6 @@ export const useChatStore = create<ChatStore>()(
             }
           }
           
-          // Chat is already in local state via persist middleware
         } catch (error) {
           console.error('Failed to load chat:', error);
         } finally {
@@ -516,10 +482,8 @@ export const useChatStore = create<ChatStore>()(
         try {
           set({ isLoading: true });
           
-          // Test backend connection
           const backendChats = await chatService.getChats();
           
-          // If successful, switch back to backend
           set({ 
             useBackend: true,
             chats: backendChats.map(backendChatToFrontend)
@@ -547,7 +511,6 @@ export const useChatStore = create<ChatStore>()(
         useBackend: state.useBackend
       }),
       onRehydrateStorage: () => (state) => {
-        // Convert string dates back to Date objects when rehydrating from localStorage
         if (state) {
           state.chats = state.chats.map(chat => ({
             ...chat,

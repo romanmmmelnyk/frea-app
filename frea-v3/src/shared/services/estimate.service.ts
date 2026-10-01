@@ -18,9 +18,8 @@ export class EstimateService {
   @Inject() public marketabilityService: MarketabilityService;
   @Inject() public investmentService: InvestmentService;
 
-  // 🚀 OPTIMIZATION: Add simple in-memory cache for estimate data
   private estimateCache = new Map<string, { data: any; timestamp: number }>();
-  private readonly CACHE_TTL = 5 * 60 * 1000; // 5 minutes cache
+  private readonly CACHE_TTL = 5 * 60 * 1000;
 
   async parseData(location): Promise<{
     generatedAt: string;
@@ -44,7 +43,6 @@ export class EstimateService {
       investment: any;
     };
   }> {
-    // 🚀 OPTIMIZATION: Check cache first
     const cacheKey = `${location.lat.toFixed(3)}_${location.lon.toFixed(3)}_${location.postcode}`;
     const cached = this.estimateCache.get(cacheKey);
 
@@ -52,7 +50,6 @@ export class EstimateService {
       return cached.data;
     }
 
-    // 🚀 OPTIMIZATION: All services already use Promise.all for parallel execution
     console.log(
       `\x1b[1m\x1b[36m🔍 Processing estimate for: ${location.city} (${location.postcode})\x1b[0m`,
     );
@@ -83,7 +80,6 @@ export class EstimateService {
       this.pricesService.getPricesByLocation(location.postcode, location.city),
     ]);
 
-    // 🏠 Calculate marketability score
     const marketability = this.marketabilityService.calculateMarketabilityScore(
       {
         nearbyplaces,
@@ -94,7 +90,6 @@ export class EstimateService {
       },
     );
 
-    // 💰 Calculate investment returns
     const investment = this.investmentService.calculateInvestmentReturns(
       this.estimatePurchasePrice(prices),
       this.estimateMonthlyRent(prices),
@@ -106,7 +101,6 @@ export class EstimateService {
     const endTime = Date.now();
     const processingTime = endTime - startTime;
 
-    // 🚀 OPTIMIZATION: Log service completion checklist
     console.log(
       `\x1b[1m\x1b[32m✅ All services completed in ${processingTime}ms\x1b[0m`,
     );
@@ -115,7 +109,6 @@ export class EstimateService {
       `   🚨 Safety: ${safety ? '✅' : '❌'} ${safety?.totalCrimes || 0} crimes, ${safety?.riskLevel || 'N/A'} risk`,
     );
 
-    // Handle transport data with proper type checking
     const transportStatus = transport ? '✅' : '❌';
     let transportDetails = 'Not available';
     if (
@@ -173,7 +166,6 @@ export class EstimateService {
       },
     };
 
-    // 🚀 OPTIMIZATION: Cache the result
     this.estimateCache.set(cacheKey, {
       data: result,
       timestamp: Date.now(),
@@ -182,24 +174,18 @@ export class EstimateService {
     return result;
   }
 
-  // 💰 Helper methods for investment calculations
   private estimatePurchasePrice(prices: any): number {
     if (!prices) return 0;
 
-    // Use average rent to estimate purchase price (typical UK yield ratios)
     if (prices.rent?.all?.average) {
       const monthlyRent = prices.rent.all.average;
       const annualRent = monthlyRent * 12;
 
-      // Estimate purchase price based on typical yield ratios
       if (prices.source === 'london_borough') {
-        // London typically has 3-4% yields
-        return annualRent / 0.035; // 3.5% yield
+        return annualRent / 0.035;
       } else if (prices.source === 'ons_city') {
-        // Regional cities typically have 5-6% yields
-        return annualRent / 0.055; // 5.5% yield
+        return annualRent / 0.055;
       } else {
-        // Default to 5% yield
         return annualRent / 0.05;
       }
     }
@@ -210,7 +196,6 @@ export class EstimateService {
   private estimateMonthlyRent(prices: any): number {
     if (!prices) return 0;
 
-    // Use actual rent data if available
     if (prices.rent?.all?.average) {
       return prices.rent.all.average;
     }
@@ -221,7 +206,6 @@ export class EstimateService {
   private determinePropertyType(prices: any): string {
     if (!prices) return 'unknown';
 
-    // Determine property type based on available data
     if (prices.rent?.room?.average) return 'room';
     if (prices.rent?.studio?.average) return 'studio';
     if (prices.rent?.all?.average) return 'flat/house';

@@ -50,15 +50,12 @@ export default function BillingPage() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-8">
-      {/* Header */}
       <div className="border-b border-[color:var(--color-surface-divider)] pb-6">
         <h1 className="text-3xl font-bold text-[color:var(--color-text-high)]">Billing & Plans</h1>
         <p className="text-[color:var(--color-text-med)] mt-2">Choose the plan that fits your needs and manage your subscription</p>
       </div>
 
-      {/* Current Plan & Usage */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Current Plan */}
         <div className="lg:col-span-2 p-6 bg-[color:var(--color-surface-base)] rounded-xl border border-[color:var(--color-surface-divider)]">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-[color:var(--color-text-high)]">Current Plan</h2>
@@ -83,7 +80,6 @@ export default function BillingPage() {
           </div>
         </div>
 
-        {/* Usage Widget */}
         <div className="p-6 bg-[color:var(--color-surface-base)] rounded-xl border border-[color:var(--color-surface-divider)]">
           <div className="flex items-center space-x-2 mb-4">
             <BarChart3 size={20} className="text-[color:var(--color-text-med)]" />
@@ -113,7 +109,6 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* Plan Selection */}
       <div className="space-y-6">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-[color:var(--color-text-high)]">Choose Your Plan</h2>
@@ -185,7 +180,6 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* Additional Billing Info */}
       <div className="p-6 bg-[color:var(--color-surface-base)] rounded-xl border border-[color:var(--color-surface-divider)]">
         <h3 className="text-lg font-semibold text-[color:var(--color-text-high)] mb-4">Billing Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

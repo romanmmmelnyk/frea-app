@@ -52,7 +52,6 @@ export default function NewChatPage() {
         </div>
       </div>
 
-      {/* Address Picker Modal */}
       <AddressPickerModal
         isOpen={isAddressPickerOpen}
         onClose={() => setIsAddressPickerOpen(false)}

@@ -1,5 +1,3 @@
-// src/property-prices/property-prices.service.ts
-
 import { Injectable, Logger } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -104,9 +102,7 @@ export class PropertyPricesService {
     return allData[matchKey];
   }
 
-  // New method: Get prices by postcode with London borough support
   getPricesByPostcode(postcode: string, city: string) {
-    // Check if this is a London postcode
     if (isLondonPostcode(postcode)) {
       const boroughData = getLondonBoroughFromPostcode(postcode);
       if (boroughData) {
@@ -124,7 +120,6 @@ export class PropertyPricesService {
       }
     }
 
-    // Fall back to city-level data for non-London or unmapped postcodes
     this.logger.log(`🏙️ Using city-level data for ${postcode} in ${city}`);
     const cityData = this.getPricesByCity(city);
     if (cityData) {
@@ -139,13 +134,11 @@ export class PropertyPricesService {
     return null;
   }
 
-  // Enhanced method that tries postcode first, then city
   async getPricesByLocation(postcode: string, city: string) {
     console.log(
       `\x1b[36m💰 Prices: Fetching prices for ${postcode} in ${city}\x1b[0m`,
     );
 
-    // Try postcode-specific data first (London boroughs)
     const postcodeData = this.getPricesByPostcode(postcode, city);
     if (postcodeData) {
       console.log(
@@ -154,7 +147,6 @@ export class PropertyPricesService {
       return postcodeData;
     }
 
-    // Fall back to city-level data
     const cityData = this.getPricesByCity(city);
     if (cityData) {
       const result = {

@@ -60,10 +60,8 @@ function SignUpContent() {
   const searchParams = useSearchParams();
   const { signup, isLoading, googleLogin } = useAuthStore();
   
-  // Get the redirect URL from query params
   const redirectTo = searchParams.get('redirect') || '/app';
   
-  // Redirect if already authenticated
   useGuestGuard();
 
   const form = useForm<SignUpForm>({
@@ -89,7 +87,6 @@ function SignUpContent() {
     try {
       await signup(data.email, data.password, data.firstName, data.lastName);
       
-      // Redirect to the original requested URL or default to app
       router.push(redirectTo);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Signup failed. Please try again.');
@@ -99,7 +96,6 @@ function SignUpContent() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-[color:var(--color-surface-base)]">
       <div className="w-full max-w-md">
-        {/* Back to home */}
         <div className="mb-8">
           <Link 
             href="/" 
@@ -110,7 +106,6 @@ function SignUpContent() {
           </Link>
         </div>
 
-        {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-[color:var(--color-text-high)] mb-2">
             Create account
@@ -120,9 +115,7 @@ function SignUpContent() {
           </p>
         </div>
 
-        {/* Form */}
         <div className="bg-[color:var(--color-surface-elevated)] border border-[color:var(--color-surface-divider)] rounded-[var(--radius-2xl)] p-8 shadow-[var(--shadow-md)]">
-          {/* Error message */}
           {error && (
             <div className="mb-6 p-4 bg-[color:var(--color-state-danger-subtle)] border border-[color:var(--color-state-danger)] rounded-[var(--radius-lg)] text-[color:var(--color-state-danger)]">
               {error}
@@ -265,7 +258,6 @@ function SignUpContent() {
             </form>
           </Form>
 
-          {/* Password Requirements */}
           <div className="mt-6">
             <h3 className="text-lg font-semibold text-[color:var(--color-text-high)] mb-2">Password Requirements:</h3>
             <ul className="list-disc list-inside text-[color:var(--color-text-med)]">
@@ -278,7 +270,6 @@ function SignUpContent() {
             </ul>
           </div>
 
-          {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-[color:var(--color-surface-divider)]" />
@@ -290,7 +281,6 @@ function SignUpContent() {
             </div>
           </div>
 
-          {/* Google button */}
           <Button
             type="button"
             variant="outline"
@@ -301,7 +291,6 @@ function SignUpContent() {
             Continue with Google
           </Button>
 
-          {/* Sign in link */}
           <div className="text-center mt-6">
             <p className="text-[color:var(--color-text-med)]">
               Already have an account?{' '}

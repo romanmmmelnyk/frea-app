@@ -46,7 +46,6 @@ export function ToastProvider({ children }: ToastProviderProps) {
     const newToast = { ...toast, id };
     setToasts(prev => [...prev, newToast]);
 
-    // Auto-remove toast after duration
     if (toast.duration !== 0) {
       setTimeout(() => {
         removeToast(id);
@@ -96,7 +95,6 @@ function ToastItem({ toast, onRemove }: ToastItemProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Animate in
     const timer = setTimeout(() => setIsVisible(true), 100);
     return () => clearTimeout(timer);
   }, []);
@@ -209,11 +207,9 @@ function ToastItem({ toast, onRemove }: ToastItemProps) {
   );
 }
 
-// Convenience functions for different toast types
 export function createToastHelpers() {
   return {
     success: (title: string, message?: string, options?: Partial<Toast>) => {
-      // This would be used with the useToast hook
       return { type: 'success' as const, title, message, ...options };
     },
     error: (title: string, message?: string, options?: Partial<Toast>) => {

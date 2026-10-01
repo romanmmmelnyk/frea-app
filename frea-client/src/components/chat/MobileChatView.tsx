@@ -28,7 +28,6 @@ export function MobileChatView({
   const composerRef = useRef<HTMLDivElement>(null);
   const { addToast } = useToast();
 
-  // Auto-focus composer when expanded
   useEffect(() => {
     if (isComposerExpanded && composerRef.current) {
       const input = composerRef.current.querySelector('input');
@@ -38,7 +37,6 @@ export function MobileChatView({
     }
   }, [isComposerExpanded]);
 
-  // Handle send message
   const handleSend = () => {
     if (inputValue.trim()) {
       onSendMessage(inputValue.trim());
@@ -47,7 +45,6 @@ export function MobileChatView({
     }
   };
 
-  // Handle keyboard events
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -58,7 +55,6 @@ export function MobileChatView({
     }
   };
 
-  // Handle swipe gestures for navigation
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
     const startX = touch.clientX;
@@ -69,7 +65,6 @@ export function MobileChatView({
       const deltaX = touch.clientX - startX;
       const deltaY = touch.clientY - startY;
 
-      // Swipe right to go back
       if (deltaX > 50 && Math.abs(deltaY) < 50) {
         onBack();
         document.removeEventListener('touchmove', handleTouchMove);
@@ -88,7 +83,6 @@ export function MobileChatView({
 
   return (
     <div className="flex flex-col h-screen bg-[color:var(--color-surface-base)]">
-      {/* Mobile Header */}
       <div className="flex-shrink-0 p-4 bg-[color:var(--color-surface-elevated)] border-b border-[color:var(--color-surface-divider)]">
         <div className="flex items-center justify-between">
           <button
@@ -116,7 +110,6 @@ export function MobileChatView({
         </div>
       </div>
 
-      {/* Messages */}
       <div 
         className="flex-1 overflow-y-auto"
         onTouchStart={handleTouchStart}
@@ -127,7 +120,6 @@ export function MobileChatView({
           className="h-full px-4"
         />
         
-        {/* Typing indicator */}
         {isTyping && (
           <div className="px-4 py-2">
             <TypingIndicator />
@@ -135,7 +127,6 @@ export function MobileChatView({
         )}
       </div>
 
-      {/* Mobile Composer */}
       <div className="flex-shrink-0 p-4 bg-[color:var(--color-surface-elevated)] border-t border-[color:var(--color-surface-divider)]">
         <div className="flex items-end gap-3">
           <div className="flex-1 relative">
@@ -155,7 +146,6 @@ export function MobileChatView({
               aria-label="Message input"
             />
             
-            {/* Character count */}
             {isComposerExpanded && (
               <div className="absolute bottom-2 right-2 text-xs text-[color:var(--color-text-muted)]">
                 {inputValue.length}/1000
@@ -173,7 +163,6 @@ export function MobileChatView({
           </Button>
         </div>
 
-        {/* Quick Actions */}
         {isComposerExpanded && (
           <div className="mt-3 flex gap-2">
             <Button
@@ -212,7 +201,6 @@ export function MobileChatView({
         )}
       </div>
 
-      {/* Mobile Navigation Hint */}
       <div className="px-4 py-2 text-center text-xs text-[color:var(--color-text-muted)] bg-[color:var(--color-surface-subtle)]">
         💡 Swipe right to go back • Pull down to refresh
       </div>

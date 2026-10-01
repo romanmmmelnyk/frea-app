@@ -11,10 +11,8 @@ import { useAuthGuard } from '@/hooks/useAuthGuard';
 export default function AppPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // Ensure user is authenticated
   const { isAuthenticated, isLoading } = useAuthGuard();
   
-  // Show loading state while checking authentication
   if (isLoading || !isAuthenticated) {
     return <LoadingSpinner className="h-full" />;
   }
@@ -51,7 +49,6 @@ export default function AppPage() {
           </Button>
         </div>
         
-        {/* Debug Components */}
         <div className="mt-12 space-y-6 max-w-md mx-auto">
           <AuthStatus />
         </div>

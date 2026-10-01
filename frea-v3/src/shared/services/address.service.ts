@@ -30,7 +30,6 @@ export class AddressService {
   }
 
   private extractAddressData(result: any) {
-    // Google Maps result
     if (result.address_components) {
       const getComponent = (type: string) =>
         result.address_components.find((c) => c.types.includes(type))
@@ -41,11 +40,6 @@ export class AddressService {
       const postcode = getComponent('postal_code');
       const cityName = getComponent('locality') || getComponent('postal_town');
       const street = getComponent('route') || 'unknown-street';
-      // const borough =
-      //     getComponent('administrative_area_level_2') ||  // Borough-level (Newham, Westminster)
-      //     getComponent('sublocality') ||
-      //     getComponent('neighborhood') ||
-      //     null;
 
       const filename =
         postcode && cityName
@@ -60,11 +54,9 @@ export class AddressService {
         street,
         display_name: result.formatted_address,
         filename,
-        // borough: borough || null,
       };
     }
 
-    // Nominatim result
     const addr = result.address || {};
     const lat = parseFloat(result.lat);
     const lon = parseFloat(result.lon);

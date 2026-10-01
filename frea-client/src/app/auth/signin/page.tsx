@@ -27,10 +27,8 @@ function SignInContent() {
   const searchParams = useSearchParams();
   const { login, isLoading, googleLogin } = useAuthStore();
   
-  // Get the redirect URL from query params
   const redirectTo = searchParams.get('redirect') || '/app';
   
-  // Redirect if already authenticated
   useGuestGuard();
 
   const form = useForm<SignInForm>({
@@ -47,7 +45,6 @@ function SignInContent() {
     try {
       await login(data.email, data.password);
       
-      // Redirect to the original requested URL or default to app
       router.push(redirectTo);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Please try again.');
@@ -57,7 +54,6 @@ function SignInContent() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-[color:var(--color-surface-base)]">
       <div className="w-full max-w-md">
-        {/* Back to home */}
         <div className="mb-8">
           <Link 
             href="/" 
@@ -68,7 +64,6 @@ function SignInContent() {
           </Link>
         </div>
 
-        {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-[color:var(--color-text-high)] mb-2">
             Welcome back
@@ -78,9 +73,7 @@ function SignInContent() {
           </p>
         </div>
 
-        {/* Form */}
         <div className="bg-[color:var(--color-surface-elevated)] border border-[color:var(--color-surface-divider)] rounded-[var(--radius-2xl)] p-8 shadow-[var(--shadow-md)]">
-          {/* Error message */}
           {error && (
             <div className="mb-6 p-4 bg-[color:var(--color-state-danger-subtle)] border border-[color:var(--color-state-danger)] rounded-[var(--radius-lg)] text-[color:var(--color-state-danger)]">
               {error}
@@ -143,7 +136,6 @@ function SignInContent() {
             </form>
           </Form>
 
-          {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-[color:var(--color-surface-divider)]" />
@@ -155,7 +147,6 @@ function SignInContent() {
             </div>
           </div>
 
-          {/* Google button */}
           <Button
             type="button"
             variant="outline"
@@ -166,7 +157,6 @@ function SignInContent() {
             Continue with Google
           </Button>
 
-          {/* Sign up link */}
           <div className="text-center mt-6">
             <p className="text-[color:var(--color-text-med)]">
               Don't have an account?{' '}

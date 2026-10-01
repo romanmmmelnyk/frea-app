@@ -20,9 +20,7 @@ async function main() {
 		),
 	);
 
-	const outputFirstLine = '//######### DO NOT MODIFY #########\n';
-
-	const data = outputFirstLine + files.join('\n\n');
+	const data = files.join('\n\n');
 
 	console.log('Save schema');
 	await fs.writeFile(outputFile, data);
@@ -33,10 +31,6 @@ async function main() {
 	}
 }
 
-/**
- * @param {fs.Dir} dir
- * @return {Promise<string[]>}
- */
 async function findFiles(dir) {
 	return await glob
 		.promise(path.join(rootDirPattern, filePattern))

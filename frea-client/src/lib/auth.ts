@@ -1,6 +1,3 @@
-// Auth service for managing authentication with the backend
-// This service handles signup, login, logout, and token refresh
-
 import { config } from './config';
 import { setCookie, deleteCookie } from './cookies';
 
@@ -42,7 +39,6 @@ class AuthService {
   private refreshTimeout: NodeJS.Timeout | null = null;
 
   constructor() {
-    // Try to restore token from localStorage on initialization
     if (typeof window !== 'undefined') {
       this.accessToken = localStorage.getItem(config.auth.localStorageKey);
       if (this.accessToken) {
@@ -52,7 +48,6 @@ class AuthService {
         console.log('ℹ️ No access token found in localStorage');
       }
       
-      // Check for refresh token in cookies
       if (this.hasRefreshToken()) {
         console.log('🍪 Refresh token found in cookies');
       } else {
@@ -61,59 +56,39 @@ class AuthService {
     }
   }
 
-  /**
-   * Get the current access token
-   */
   getAccessToken(): string | null {
     return this.accessToken;
   }
 
-  /**
-   * Set the access token (for external store synchronization)
-   */
   setAccessTokenExternal(token: string | null): void {
     this.accessToken = token;
     if (token) {
       this.setupTokenRefresh();
-      // Also set in cookies for middleware access
       this.setAccessTokenCookie(token);
     } else if (this.refreshTimeout) {
       clearTimeout(this.refreshTimeout);
       this.refreshTimeout = null;
-      // Clear the cookie
       this.clearAccessTokenCookie();
     }
   }
 
-  /**
-   * Set access token in cookies for middleware access
-   */
   private setAccessTokenCookie(token: string): void {
     setCookie('accessToken', token, {
-      maxAge: 7 * 24 * 60 * 60, // 7 days
+      maxAge: 7 * 24 * 60 * 60,
       path: '/',
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'Strict'
     });
   }
 
-  /**
-   * Clear access token cookie
-   */
   private clearAccessTokenCookie(): void {
     deleteCookie('accessToken', '/');
   }
 
-  /**
-   * Check if user is authenticated
-   */
   isAuthenticated(): boolean {
     return !!this.accessToken;
   }
 
-  /**
-   * Check if refresh token exists in cookies
-   */
   hasRefreshToken(): boolean {
     if (typeof document === 'undefined') return false;
     
@@ -123,9 +98,6 @@ class AuthService {
     );
   }
 
-  /**
-   * Get refresh token from cookies
-   */
   getRefreshToken(): string | null {
     if (typeof document === 'undefined') return null;
     
@@ -141,22 +113,15 @@ class AuthService {
     return null;
   }
 
-  /**
-   * Store the access token and set up automatic refresh
-   */
   private setAccessToken(token: string): void {
     this.accessToken = token;
     if (typeof window !== 'undefined') {
       localStorage.setItem(config.auth.localStorageKey, token);
     }
     this.setupTokenRefresh();
-    // Also set in cookies for middleware access
     this.setAccessTokenCookie(token);
   }
 
-  /**
-   * Clear the access token and cleanup
-   */
   private clearAccessToken(): void {
     this.accessToken = null;
     if (typeof window !== 'undefined') {
@@ -166,27 +131,19 @@ class AuthService {
       clearTimeout(this.refreshTimeout);
       this.refreshTimeout = null;
     }
-    // Also clear the cookie
     this.clearAccessTokenCookie();
   }
 
-  /**
-   * Set up automatic token refresh before expiration
-   */
   private setupTokenRefresh(): void {
     if (this.refreshTimeout) {
       clearTimeout(this.refreshTimeout);
     }
 
-    // Refresh token 5 minutes before it expires (assuming 1 hour expiry)
     this.refreshTimeout = setTimeout(() => {
       this.refreshToken();
     }, config.auth.tokenRefreshInterval);
   }
 
-  /**
-   * Make authenticated API requests
-   */
   private async makeAuthenticatedRequest<T>(
     endpoint: string,
     options: RequestInit = {}
@@ -205,10 +162,8 @@ class AuthService {
     });
 
     if (response.status === 401) {
-      // Token expired, try to refresh
       try {
         await this.refreshToken();
-        // Retry the request with new token
         const retryResponse = await fetch(`${config.api.baseUrl}${endpoint}`, {
           ...options,
           headers: {
@@ -224,7 +179,6 @@ class AuthService {
         
         return retryResponse.json();
       } catch (refreshError) {
-        // Refresh failed, user needs to login again
         this.clearAccessToken();
         throw new Error('Authentication expired. Please login again.');
       }
@@ -238,9 +192,6 @@ class AuthService {
     return response.json();
   }
 
-  /**
-   * User registration
-   */
   async signup(data: SignupData): Promise<AuthResponse> {
     try {
       const response = await fetch(`${config.api.baseUrl}/auth/signup`, {
@@ -249,7 +200,7 @@ class AuthService {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(data),
-        credentials: 'include', // Include cookies for refresh token
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -265,9 +216,6 @@ class AuthService {
     }
   }
 
-  /**
-   * User login
-   */
   async login(data: LoginData): Promise<AuthResponse> {
     try {
       const response = await fetch(`${config.api.baseUrl}/auth/login`, {
@@ -276,7 +224,7 @@ class AuthService {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(data),
-        credentials: 'include', // Include cookies for refresh token
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -292,9 +240,6 @@ class AuthService {
     }
   }
 
-  /**
-   * User logout
-   */
   async logout(): Promise<void> {
     try {
       console.log('🚪 Auth service: Starting logout...');
@@ -322,16 +267,13 @@ class AuthService {
     }
   }
 
-  /**
-   * Refresh access token
-   */
   async refreshToken(): Promise<AuthResponse> {
     try {
       console.log('🔄 Attempting to refresh access token...');
       
       const response = await fetch(`${config.api.baseUrl}/auth/refresh`, {
         method: 'GET',
-        credentials: 'include', // Include cookies for refresh token
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -351,16 +293,10 @@ class AuthService {
     }
   }
 
-  /**
-   * Get current user profile
-   */
   async getProfile(): Promise<User> {
     return this.makeAuthenticatedRequest<User>('/auth/profile');
   }
 
-  /**
-   * Update current user profile
-   */
   async updateProfile(updateData: { firstName?: string; lastName?: string; phoneNumber?: string; avatar?: string }): Promise<User> {
     try {
       const response = await fetch(`${config.api.baseUrl}/auth/profile`, {
@@ -437,9 +373,6 @@ class AuthService {
     }
   }
 
-  /**
-   * Set up 2FA with phone number
-   */
   async setupTwoFactor(phoneNumber: string): Promise<any> {
     return this.makeAuthenticatedRequest<any>('/auth/2fa/setup', {
       method: 'POST',
@@ -447,9 +380,6 @@ class AuthService {
     });
   }
 
-  /**
-   * Enable or disable 2FA
-   */
   async enableTwoFactor(enabled: boolean): Promise<any> {
     return this.makeAuthenticatedRequest<any>('/auth/2fa/enable', {
       method: 'POST',
@@ -457,24 +387,15 @@ class AuthService {
     });
   }
 
-  /**
-   * Get 2FA status
-   */
   async getTwoFactorStatus(): Promise<any> {
     return this.makeAuthenticatedRequest<any>('/auth/2fa/status');
   }
 
-  /**
-   * Google OAuth login
-   */
   async googleLogin(): Promise<void> {
-    // Redirect to backend Google OAuth endpoint
     window.location.href = `${config.api.baseUrl}/auth/google`;
   }
 }
 
-// Export a singleton instance
 export const authService = new AuthService();
 
-// Export the class for testing or if multiple instances are needed
 export { AuthService };

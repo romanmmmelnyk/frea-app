@@ -15,35 +15,29 @@ export default function ChatsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { chats, isLoading, isInitialized, loadChats } = useChatStore();
   
-  // Ensure user is authenticated
   const { isAuthenticated, isLoading: authLoading } = useAuthGuard();
   
-  // Load chats from backend when component mounts
   useEffect(() => {
     if (isAuthenticated && !isInitialized) {
       loadChats();
     }
   }, [isAuthenticated, isInitialized, loadChats]);
   
-  // Show loading state while checking authentication or loading chats
   if (authLoading || isLoading || !isInitialized) {
     return <LoadingSpinner className="h-full" />;
   }
   
-  // Show loading state while checking authentication
   if (!isAuthenticated) {
     return <LoadingSpinner className="h-full" />;
   }
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-[color:var(--color-text-high)]">Your Chats</h1>
         <p className="text-[color:var(--color-text-med)] mt-2">Manage and continue your property conversations</p>
       </div>
 
-      {/* Actions */}
       <div className="flex flex-col sm:flex-row gap-4 mb-8">
         <Link href="/app/new-chat" className="inline-block w-full sm:w-auto">
           <Button 
@@ -66,7 +60,6 @@ export default function ChatsPage() {
         </Button>
       </div>
 
-      {/* Chats Grid */}
       {chats.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {chats.map((chat) => (

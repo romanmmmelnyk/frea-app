@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# Docker development script for Frea App
-# Usage: ./docker-dev.sh [start|stop|restart|logs|clean]
-
 set -e
 
 COMPOSE_FILE="docker-compose.yml"

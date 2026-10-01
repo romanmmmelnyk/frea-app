@@ -1,5 +1,3 @@
-// src/shared/interfaces/transport.interfaces.ts
-
 export interface BusStop {
   name: string;
   distance: number;

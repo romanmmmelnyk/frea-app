@@ -31,21 +31,18 @@ export function AppSidebar() {
   const toggleSidebar = () => setIsCollapsed(!isCollapsed);
   const toggleSettings = () => setIsSettingsExpanded(!isSettingsExpanded);
 
-  // Load chats from backend when component mounts
   useEffect(() => {
     if (user && !isInitialized) {
       loadChats();
     }
   }, [user, isInitialized, loadChats]);
 
-  // Ensure sidebar is expanded on desktop by default
   useEffect(() => {
-    if (window.innerWidth >= 1024) { // lg breakpoint
+    if (window.innerWidth >= 1024) {
       setIsCollapsed(false);
     }
   }, []);
 
-  // Handle window resize
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
@@ -58,17 +55,14 @@ export function AppSidebar() {
   }, []);
 
   const getAvatarUrl = (avatar: string) => {
-    // If it's a full URL, use it directly
     if (avatar.startsWith('http')) {
       return avatar;
     }
-    // Otherwise, construct the URL from the backend
     return `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/uploads/avatars/${avatar}`;
   };
 
   const SidebarContent = () => (
     <>
-      {/* App Logo/Brand */}
       <div className="p-3 lg:p-6 border-b border-[color:var(--color-surface-divider)]">
         <div className="flex items-center justify-center lg:justify-start">
           <div className="w-8 h-8 lg:w-10 lg:h-10 bg-[color:var(--color-brand-primary)] rounded-xl flex items-center justify-center">
@@ -89,7 +83,6 @@ export function AppSidebar() {
         </div>
       </div>
 
-      {/* New Chat Button - More Prominent */}
       <div className="p-3 lg:p-6 border-b border-[color:var(--color-surface-divider)]">
         <Link href="/app/new-chat">
           <Button
@@ -101,7 +94,6 @@ export function AppSidebar() {
         </Link>
       </div>
 
-      {/* Chats Section */}
       <div className="flex-1 flex flex-col min-h-0">
         <div className="p-3 lg:p-6 border-b border-[color:var(--color-surface-divider)]">
           <h3 className={`text-xs font-medium text-[color:var(--color-text-muted)] uppercase tracking-wider ${isCollapsed ? 'text-center' : ''}`}>
@@ -149,7 +141,6 @@ export function AppSidebar() {
         </div>
       </div>
 
-      {/* User Profile Section */}
       {user && (
         <div className="border-t border-[color:var(--color-surface-divider)]">
           <div className="p-3 lg:p-4">
@@ -190,7 +181,6 @@ export function AppSidebar() {
         </div>
       )}
 
-      {/* Settings Section - At Bottom */}
       <div className="border-t border-[color:var(--color-surface-divider)]">
         <div className="p-2 lg:p-3">
           {!isCollapsed ? (
@@ -248,7 +238,6 @@ export function AppSidebar() {
         </div>
       </div>
 
-      {/* Collapse button */}
       <div className="p-2 lg:p-4 border-t border-[color:var(--color-surface-divider)]">
         <Button
           variant="ghost"
@@ -264,7 +253,6 @@ export function AppSidebar() {
 
   return (
     <>
-      {/* Desktop Sidebar Only */}
       <div className={`hidden lg:flex flex-col bg-[color:var(--color-surface-elevated)] border-r border-[color:var(--color-surface-divider)] transition-all duration-300 ${
         isCollapsed ? 'w-16' : 'w-80'
       }`}>

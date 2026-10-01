@@ -16,19 +16,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('light');
 
   useEffect(() => {
-    // Get theme from localStorage or default to light
     const savedTheme = localStorage.getItem('frea-theme') as Theme;
     if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
       setThemeState(savedTheme);
     } else {
-      // Check system preference
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       setThemeState(systemTheme);
     }
   }, []);
 
   useEffect(() => {
-    // Apply theme to document
     const root = document.documentElement;
     
     if (theme === 'dark') {
@@ -39,7 +36,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
     }
     
-    // Save to localStorage
     localStorage.setItem('frea-theme', theme);
   }, [theme]);
 

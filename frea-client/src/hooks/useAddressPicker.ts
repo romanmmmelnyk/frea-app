@@ -25,7 +25,7 @@ export function useAddressPicker() {
       formattedAddress,
       lat,
       lng,
-      isValid: false, // Will be set to true after reverse geocoding
+      isValid: false,
     }));
   }, []);
 
@@ -33,7 +33,7 @@ export function useAddressPicker() {
     setAddressData(prev => ({
       ...prev,
       postcode,
-      isValid: !!postcode, // Valid if postcode exists
+      isValid: !!postcode,
     }));
   }, []);
 

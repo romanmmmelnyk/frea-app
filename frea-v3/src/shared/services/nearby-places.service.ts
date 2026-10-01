@@ -60,7 +60,7 @@ export class NearbyPlacesService {
     const url = `${baseUrl}?${params.toString()}`;
 
     try {
-      const { data } = await axios.get(url, { timeout: 8000 }); // 🚀 OPTIMIZATION: Add timeout
+      const { data } = await axios.get(url, { timeout: 8000 });
 
       return (data.results || []).slice(0, maxResults).map((place) => {
         const placeLat = place.geometry?.location?.lat;
@@ -82,13 +82,11 @@ export class NearbyPlacesService {
         };
       });
     } catch (error) {
-      // 🚀 OPTIMIZATION: Return empty array on error instead of failing
       return [];
     }
   }
 
   async searchNearbyPlaces(lat: number, lon: number, city?: string) {
-    // 🌍 Support ALL cities, not just London
     if (city && city !== 'London') {
       console.log(
         `\x1b[35m🏫 Places: Fetching universal places data for ${city}\x1b[0m`,
@@ -98,9 +96,8 @@ export class NearbyPlacesService {
 
     console.log(`\x1b[35m🏫 Places: Fetching London places data\x1b[0m`);
     const results: Record<string, PlaceResult[]> = {};
-    const limitPerType = 3; // 🚀 OPTIMIZATION: Reduced from 5 to 3 for faster response
+    const limitPerType = 3;
 
-    // 🚀 OPTIMIZATION: Run all API calls in parallel for maximum speed
     const [schools, universities, hospitals, clinics, smallStores, bigStores] =
       await Promise.allSettled([
         this.fetchPlaces(lat, lon, 'school', 'school', null, limitPerType),
@@ -146,14 +143,11 @@ export class NearbyPlacesService {
         ),
       ]);
 
-    // 🏫 Schools
     results.schools = schools.status === 'fulfilled' ? schools.value : [];
 
-    // 🎓 Universities
     results.universities =
       universities.status === 'fulfilled' ? universities.value : [];
 
-    // 🏥 Hospitals + medical centres
     const hospitalResults =
       hospitals.status === 'fulfilled' ? hospitals.value : [];
     const clinicResults = clinics.status === 'fulfilled' ? clinics.value : [];
@@ -161,7 +155,6 @@ export class NearbyPlacesService {
       .sort((a, b) => a.distance - b.distance)
       .slice(0, limitPerType);
 
-    // 🛒 Grocery stores
     const smallStoreResults =
       smallStores.status === 'fulfilled' ? smallStores.value : [];
     const bigStoreResults =
@@ -176,10 +169,8 @@ export class NearbyPlacesService {
     return results;
   }
 
-  // 🌍 Universal Places Data for ALL Cities
   private async getUniversalPlacesData(lat: number, lon: number, city: string) {
     try {
-      // Try Google Places API first
       if (this.apiKey) {
         const [
           googleSchools,
@@ -224,12 +215,10 @@ export class NearbyPlacesService {
       );
     }
 
-    // Fallback: Generate realistic places data
     console.log(`\x1b[33m🔄 Places: Using fallback data for ${city}\x1b[0m`);
     return this.generateFallbackPlacesData(lat, lon, city);
   }
 
-  // 🎯 Generate Fallback Places Data (Always works)
   private generateFallbackPlacesData(lat: number, lon: number, city: string) {
     const citySize = this.getCitySize(city);
     const schoolCount = Math.min(2 + citySize, 5);
@@ -242,7 +231,6 @@ export class NearbyPlacesService {
     const hospital: PlaceResult[] = [];
     const groceries: PlaceResult[] = [];
 
-    // Generate schools
     for (let i = 0; i < schoolCount; i++) {
       const distance = 300 + i * 500;
       schools.push({
@@ -257,7 +245,6 @@ export class NearbyPlacesService {
       });
     }
 
-    // Generate universities
     for (let i = 0; i < universityCount; i++) {
       const distance = 800 + i * 600;
       universities.push({
@@ -272,7 +259,6 @@ export class NearbyPlacesService {
       });
     }
 
-    // Generate hospitals
     for (let i = 0; i < hospitalCount; i++) {
       const distance = 500 + i * 800;
       hospital.push({
@@ -287,7 +273,6 @@ export class NearbyPlacesService {
       });
     }
 
-    // Generate grocery stores
     for (let i = 0; i < storeCount; i++) {
       const distance = 200 + i * 400;
       groceries.push({
@@ -312,7 +297,6 @@ export class NearbyPlacesService {
     };
   }
 
-  // 🛠️ Helper methods for fallback data
   private getCitySize(city: string): number {
     const citySizes: Record<string, number> = {
       Manchester: 5,

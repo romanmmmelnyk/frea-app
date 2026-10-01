@@ -5,7 +5,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Design System Colors */
   --color-brand-primary: var(--color-brand-primary);
   --color-brand-primary-hover: var(--color-brand-primary-hover);
   --color-brand-primary-active: var(--color-brand-primary-active);
@@ -40,7 +39,6 @@
   --color-gradient-primary-from: var(--color-gradient-primary-from);
   --color-gradient-primary-to: var(--color-gradient-primary-to);
 
-  /* Design System Border Radius */
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
@@ -48,12 +46,10 @@
   --radius-2xl: var(--radius-2xl);
   --radius-pill: var(--radius-pill);
 
-  /* Design System Shadows */
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
 
-  /* Default shadcn/ui colors - using our design tokens */
   --color-background: var(--color-surface-base);
   --color-foreground: var(--color-text-high);
   --font-sans: var(--font-geist-sans);
@@ -168,7 +164,6 @@
 }
 
 @layer utilities {
-  /* Custom scrollbar styles */
   .scrollbar-thin {
     scrollbar-width: thin;
   }
@@ -191,7 +186,6 @@
   }
 }
 
-/* Essential 2FA Animations */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
@@ -202,7 +196,6 @@
   animation: shake 0.6s ease-in-out;
 }
 
-/* Smooth transitions for interactive elements */
 * {
   transition-property: color, background-color, border-color, opacity, box-shadow, transform;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);

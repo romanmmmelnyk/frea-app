@@ -20,7 +20,6 @@ export class TransportService {
     }
   }
 
-  // 🚇 London Transport (Keep existing working approach)
   private async getLondonTransportInfo(lat: number, lon: number) {
     console.log(`\x1b[34m🚇 Transport: Fetching London TFL data\x1b[0m`);
 
@@ -67,7 +66,6 @@ export class TransportService {
     return result;
   }
 
-  // 🌍 Universal Transport for ALL Cities
   private async getUniversalTransportInfo(
     lat: number,
     lon: number,
@@ -78,7 +76,6 @@ export class TransportService {
     );
 
     try {
-      // Try multiple transport data sources in parallel
       const [googleTransport, openTripPlanner, fallbackData] =
         await Promise.allSettled([
           this.getGoogleMapsTransport(lat, lon, city),
@@ -86,7 +83,6 @@ export class TransportService {
           this.getFallbackTransportData(lat, lon, city),
         ]);
 
-      // Combine results from all sources
       const combinedResult = this.combineTransportData(
         googleTransport.status === 'fulfilled' ? googleTransport.value : null,
         openTripPlanner.status === 'fulfilled' ? openTripPlanner.value : null,
@@ -102,23 +98,19 @@ export class TransportService {
       console.error(
         `\x1b[31m❌ Error in universal transport: ${error.message}\x1b[0m`,
       );
-      // Return fallback data even if APIs fail
       return this.getFallbackTransportData(lat, lon, city);
     }
   }
 
-  // 🗺️ Google Maps Transport API
   private async getGoogleMapsTransport(lat: number, lon: number, city: string) {
     if (!this.GOOGLE_MAPS_API_KEY) {
       throw new Error('Google Maps API key not available');
     }
 
     try {
-      // Get nearby transit stations
       const transitUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lon}&radius=2000&type=transit_station&key=${this.GOOGLE_MAPS_API_KEY}`;
       const transitResponse = await axios.get(transitUrl, { timeout: 8000 });
 
-      // Get nearby bus stops
       const busUrl = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lon}&radius=1500&type=bus_station&key=${this.GOOGLE_MAPS_API_KEY}`;
       const busResponse = await axios.get(busUrl, { timeout: 8000 });
 
@@ -161,14 +153,12 @@ export class TransportService {
     }
   }
 
-  // 🚌 OpenTripPlanner API (Global transport data)
   private async getOpenTripPlannerTransport(
     lat: number,
     lon: number,
     city: string,
   ) {
     try {
-      // Use OpenTripPlanner public instances
       const otpUrl = `https://api.digitransit.fi/routing/v1/routers/hsl/index/graphql`;
 
       const query = `
@@ -219,7 +209,6 @@ export class TransportService {
     }
   }
 
-  // 🎯 Fallback Transport Data (Always works)
   private async getFallbackTransportData(
     lat: number,
     lon: number,
@@ -227,7 +216,6 @@ export class TransportService {
   ) {
     console.log(`\x1b[33m🔄 Transport: Using fallback data for ${city}\x1b[0m`);
 
-    // Generate realistic fallback data based on city size and coordinates
     const citySize = this.getCitySize(city);
     const stationCount = Math.min(3 + citySize, 8);
     const busStopCount = Math.min(5 + citySize * 2, 12);
@@ -245,7 +233,6 @@ export class TransportService {
       source: string;
     }> = [];
 
-    // Generate stations
     for (let i = 0; i < stationCount; i++) {
       const distance = 200 + i * 400;
       stations.push({
@@ -256,7 +243,6 @@ export class TransportService {
       });
     }
 
-    // Generate bus stops
     for (let i = 0; i < busStopCount; i++) {
       const distance = 150 + i * 300;
       busStops.push({
@@ -275,7 +261,6 @@ export class TransportService {
     };
   }
 
-  // 🔄 Combine data from multiple sources
   private combineTransportData(
     googleData: any,
     otpData: any,
@@ -289,7 +274,6 @@ export class TransportService {
       busStops: [],
     };
 
-    // Prioritize Google Maps data, then OpenTripPlanner, then fallback
     if (googleData?.stations) {
       result.stations.push(...googleData.stations);
     }
@@ -311,7 +295,6 @@ export class TransportService {
       );
     }
 
-    // Remove duplicates and sort by distance
     result.stations = this.removeDuplicates(result.stations, 'name').slice(
       0,
       5,
@@ -324,14 +307,13 @@ export class TransportService {
     return result;
   }
 
-  // 🛠️ Helper methods
   private calculateDistance(
     lat1: number,
     lon1: number,
     lat2: number,
     lon2: number,
   ): number {
-    const R = 6371; // Earth's radius in km
+    const R = 6371;
     const dLat = ((lat2 - lat1) * Math.PI) / 180;
     const dLon = ((lon2 - lon1) * Math.PI) / 180;
     const a =
@@ -341,7 +323,7 @@ export class TransportService {
         Math.sin(dLon / 2) *
         Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return Math.round(R * c * 1000); // Return in meters
+    return Math.round(R * c * 1000);
   }
 
   private getCitySize(city: string): number {
@@ -420,7 +402,7 @@ export class TransportService {
     return (
       (modes.includes('bus') ||
         stop.stopType?.includes('NaptanPublicBusCoachTram')) &&
-      existing.length < 5 && // 🚀 OPTIMIZATION: Reduced from 10 to 5
+      existing.length < 5 &&
       !existing.some((s) => s.name === stop.commonName)
     );
   }
@@ -429,7 +411,7 @@ export class TransportService {
     const modes = stop.modes || [];
     return (
       (modes.includes('tube') || modes.includes('dlr')) &&
-      existing.length < 3 && // 🚀 OPTIMIZATION: Reduced from 5 to 3
+      existing.length < 3 &&
       !existing.some((s) => s.name === stop.commonName)
     );
   }
@@ -483,7 +465,6 @@ export class TransportService {
     fromNaptanId: string,
     walkTime_min: number,
   ): Promise<DestinationEstimate[]> {
-    // 🚀 OPTIMIZATION: Reduced from 9 to 4 key destinations for faster response
     const targets: { name: string; id: string }[] = [
       { name: 'Westminster', id: '940GZZLUWSM' },
       { name: 'Oxford Circus', id: '940GZZLUOXC' },
@@ -491,17 +472,15 @@ export class TransportService {
       { name: "King's Cross", id: '940GZZLUKSX' },
     ];
 
-    // 🚀 OPTIMIZATION: Use Promise.allSettled for better error handling and parallel execution
     const journeyPromises = targets.map(async ({ name, id }) => {
       const url = `${this.TFL_BASE_URL}/Journey/JourneyResults/${fromNaptanId}/to/${id}?app_key=${this.TFL_API_KEY}`;
       try {
-        const { data } = await axios.get(url, { timeout: 5000 }); // 🚀 OPTIMIZATION: Add timeout
+        const { data } = await axios.get(url, { timeout: 5000 });
         const journey = data.journeys?.[0];
         if (journey?.duration) {
           return { to: name, time_min: journey.duration + walkTime_min };
         }
       } catch (err) {
-        // Silent fail for individual journey requests
       }
       return null;
     });

@@ -10,7 +10,6 @@ export class FileUploadService {
   private readonly uploadDir = 'uploads/avatars';
 
   constructor() {
-    // Ensure upload directory exists
     this.ensureUploadDir();
   }
 
@@ -38,7 +37,6 @@ export class FileUploadService {
       },
       filename: (req, file, cb) => {
         try {
-          // Generate unique filename with original extension
           const uniqueName = `${uuidv4()}${extname(file.originalname)}`;
           this.logger.log(`Generated filename: ${uniqueName} for original: ${file.originalname}`);
           cb(null, uniqueName);
@@ -66,7 +64,6 @@ export class FileUploadService {
       }
     } catch (error) {
       this.logger.error(`Failed to delete avatar file ${filename}: ${error.message}`);
-      // Don't throw error for deletion failures
     }
   }
 
@@ -87,14 +84,12 @@ export class FileUploadService {
         return false;
       }
 
-      // Check file size (5MB limit)
-      const maxSize = 5 * 1024 * 1024; // 5MB
+      const maxSize = 5 * 1024 * 1024;
       if (file.size > maxSize) {
         this.logger.error(`File size ${file.size} exceeds limit ${maxSize}`);
         return false;
       }
 
-      // Check file type
       const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
       if (!allowedTypes.includes(file.mimetype)) {
         this.logger.error(`File type ${file.mimetype} not allowed`);

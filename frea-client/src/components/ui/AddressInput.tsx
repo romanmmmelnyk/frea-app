@@ -18,7 +18,6 @@ export function AddressInput({ onAddressSelect, className }: AddressInputProps) 
     if (!inputRef || !window.google?.maps || !window.google?.maps?.places) return;
 
     try {
-      // Create Autocomplete instance for UK addresses only
       const autocomplete = new window.google.maps.places.Autocomplete(inputRef, {
         componentRestrictions: { country: 'uk' },
         types: ['address'],
@@ -27,7 +26,6 @@ export function AddressInput({ onAddressSelect, className }: AddressInputProps) 
 
     autocompleteRef.current = autocomplete;
 
-    // Add place_changed event listener
     autocomplete.addListener('place_changed', () => {
       const place = autocomplete.getPlace();
       
@@ -41,7 +39,6 @@ export function AddressInput({ onAddressSelect, className }: AddressInputProps) 
       }
     });
 
-          // Cleanup
       return () => {
         if (autocompleteRef.current) {
           window.google.maps.event.clearInstanceListeners(autocompleteRef.current);

@@ -15,7 +15,6 @@ export default function Navbar() {
   const handleLogout = async () => {
     try {
       await logout();
-      // The logout function will handle the redirect
     } catch (error) {
       console.error('Logout failed:', error);
     }
@@ -23,18 +22,15 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-[color:var(--color-surface-base)]/80 backdrop-blur-md border-b border-[color:var(--color-surface-divider)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            {/* Logo placeholder */}
             <div className="flex-shrink-0">
               <Link href="/">
                 <div className="w-8 h-8 bg-[color:var(--color-brand-primary)] rounded-[var(--radius-lg)]"></div>
               </Link>
             </div>
 
-            {/* Desktop Navigation */}
             <div className="hidden sm:block">
               {isAuthenticated ? (
                 <div className="flex items-center space-x-4">
@@ -66,7 +62,6 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile menu button */}
             <div className="sm:hidden">
               <button
                 onClick={toggleMenu}
@@ -81,18 +76,14 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile menu overlay */}
       {isMenuOpen && (
         <div className="fixed inset-0 z-40 sm:hidden">
-          {/* Backdrop */}
           <div 
             className="absolute inset-0 bg-[color:var(--color-surface-base)]/95 backdrop-blur-xl"
             onClick={toggleMenu}
           />
           
-          {/* Menu content */}
           <div className="relative h-full flex flex-col">
-            {/* Close button */}
             <div className="flex justify-end p-4">
               <button
                 onClick={toggleMenu}
@@ -103,7 +94,6 @@ export default function Navbar() {
               </button>
             </div>
 
-            {/* Navigation links */}
             <nav className="flex-1 flex flex-col items-center justify-center space-y-8 px-4">
               <Link
                 href="/"
@@ -135,7 +125,6 @@ export default function Navbar() {
               </Link>
             </nav>
 
-            {/* Auth section */}
             <div className="p-4">
               {isAuthenticated ? (
                 <div className="space-y-3">

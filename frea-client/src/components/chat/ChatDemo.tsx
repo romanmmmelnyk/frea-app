@@ -31,7 +31,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
 
   const chat = chatId ? getChat(chatId) : null;
 
-  // Set active chat when component mounts
   useEffect(() => {
     if (chatId) {
       setActiveChat(chatId);
@@ -41,7 +40,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
   const handleSendMessage = async (content: string) => {
     if (!chatId) return;
     
-    // Check if user is authenticated
     if (!isAuthenticated) {
       addToast({
         type: 'error',
@@ -54,9 +52,7 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
     }
     
     try {
-      // setIsLoading(true); // This line is removed as per the new_code
       
-      // Send message to backend
       await sendMessage(chatId, content);
       
       addToast({
@@ -74,7 +70,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
         duration: 5000
       });
     } finally {
-      // setIsLoading(false); // This line is removed as per the new_code
     }
   };
 
@@ -83,11 +78,9 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
   };
 
   const handleRetry = () => {
-    // Reload the page to retry
     window.location.reload();
   };
 
-  // Show loading state
   if (authLoading || (!chat && chatId)) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -96,7 +89,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
     );
   }
 
-  // Show error state if chat not found
   if (chatId && !chat) {
     return (
       <div className="flex flex-col items-center justify-center h-screen">
@@ -118,7 +110,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
     );
   }
 
-  // Show empty state when no messages
   if (!chat || chat.messages.length === 0) {
     return (
       <div className="flex flex-col h-screen max-h-screen bg-[color:var(--color-surface-base)]">
@@ -165,7 +156,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
           )}
         </div>
         
-        {/* Composer */}
         <div className="flex-shrink-0 p-2 bg-[color:var(--color-surface-elevated)] border-t border-[color:var(--color-surface-divider)]">
           <Composer 
             onSend={handleSendMessage}
@@ -177,7 +167,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
     );
   }
 
-  // Convert chat messages to MessageList format
   const messages: Message[] = chat.messages.map(msg => ({
     id: msg.id,
     role: msg.role,
@@ -186,10 +175,8 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
     isStreaming: msg.isStreaming,
   }));
 
-  // Show chat with messages
   return (
     <div className="h-screen max-h-screen flex flex-col bg-[color:var(--color-surface-base)]">
-      {/* Header */}
       <div className="flex items-center justify-between p-2 border-b border-[color:var(--color-surface-divider)] bg-[color:var(--color-surface-elevated)]">
         <div className="flex items-center space-x-3">
           <div className="w-6 h-6 bg-[color:var(--color-brand-primary)]/10 rounded-lg flex items-center justify-center">
@@ -232,7 +219,6 @@ export function ChatDemo({ chatId }: ChatDemoProps) {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-h-0">
         {!isAuthenticated ? (
           <div className="flex-1 flex items-center justify-center p-4">

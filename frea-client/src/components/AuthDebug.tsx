@@ -67,7 +67,6 @@ export function AuthDebug() {
       </div>
 
       <div className="space-y-3 text-xs">
-        {/* Status Indicators */}
         <div className="grid grid-cols-2 gap-2">
           <div className={`p-2 rounded border ${
             isAuthenticated 
@@ -96,7 +95,6 @@ export function AuthDebug() {
           </div>
         </div>
 
-        {/* User Info */}
         {user && (
           <div className="p-2 bg-[color:var(--color-surface-subtle)] rounded border border-[color:var(--color-surface-divider)]">
             <div className="flex items-center mb-1">
@@ -122,7 +120,6 @@ export function AuthDebug() {
           </div>
         )}
 
-        {/* Token Info */}
         <div className="p-2 bg-[color:var(--color-surface-subtle)] rounded border border-[color:var(--color-surface-divider)]">
           <div className="font-medium mb-1">Access Token</div>
           <div className="text-[color:var(--color-text-muted)] break-all">
@@ -136,7 +133,6 @@ export function AuthDebug() {
           </div>
         </div>
 
-        {/* Initialization Status */}
         <div className="p-2 bg-[color:var(--color-surface-subtle)] rounded border border-[color:var(--color-surface-divider)]">
           <div className="font-medium mb-1">Initialization</div>
           <div className="text-[color:var(--color-text-muted)]">
@@ -144,7 +140,6 @@ export function AuthDebug() {
           </div>
         </div>
 
-        {/* Error Display */}
         {error && (
           <div className="p-2 bg-[color:var(--color-state-danger-subtle)] rounded border border-[color:var(--color-state-danger)]">
             <div className="flex items-center mb-1">
@@ -157,7 +152,6 @@ export function AuthDebug() {
           </div>
         )}
 
-        {/* Actions */}
         <div className="space-y-2">
           <Button
             onClick={handleManualRefresh}
@@ -191,7 +185,6 @@ export function AuthDebug() {
           </Button>
         </div>
 
-        {/* Local Storage Info */}
         <div className="p-2 bg-[color:var(--color-surface-subtle)] rounded border border-[color:var(--color-surface-divider)]">
           <div className="font-medium mb-1">Local Storage</div>
           <div className="text-[color:var(--color-text-muted)] text-xs">

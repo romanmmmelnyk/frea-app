@@ -48,7 +48,6 @@ export function MessageList({
     }
   }, [autoScroll, scrollToBottom, isUserScrolling]);
 
-  // Handle user scroll to detect manual scrolling
   const handleScroll = useCallback(() => {
     if (!containerRef.current) return;
     
@@ -57,12 +56,10 @@ export function MessageList({
     const isScrollingUp = currentScrollTop < lastScrollTop;
     const isAtBottom = container.scrollHeight - currentScrollTop - container.clientHeight < 50;
     
-    // If user is scrolling up, mark as user scrolling
     if (isScrollingUp && !isAtBottom) {
       setIsUserScrolling(true);
     }
     
-    // If user scrolls to bottom, allow auto-scroll again
     if (isAtBottom) {
       setIsUserScrolling(false);
     }
@@ -70,7 +67,6 @@ export function MessageList({
     setLastScrollTop(currentScrollTop);
   }, [lastScrollTop]);
 
-  // Debounced scroll handler to prevent excessive updates
   const debouncedScrollHandler = useCallback(() => {
     let timeoutId: NodeJS.Timeout;
     return () => {
@@ -79,10 +75,8 @@ export function MessageList({
     };
   }, [handleScroll]);
 
-  // Auto-scroll on new messages or streaming updates
   useEffect(() => {
     if (autoScroll && !isUserScrolling) {
-      // Small delay to ensure DOM is updated
       const timeoutId = setTimeout(() => {
         scrollToBottom();
       }, 50);
@@ -90,12 +84,10 @@ export function MessageList({
     }
   }, [messages, autoScroll, scrollToBottom, isUserScrolling]);
 
-  // Scroll to bottom on mount
   useEffect(() => {
     scrollToBottom('instant');
   }, [scrollToBottom]);
 
-  // Reset user scrolling when messages change significantly
   useEffect(() => {
     if (messages.length > 0) {
       setIsUserScrolling(false);
@@ -130,7 +122,6 @@ export function MessageList({
         />
       ))}
       
-      {/* Auto-scroll to bottom */}
       <div ref={messagesEndRef} />
     </div>
   );

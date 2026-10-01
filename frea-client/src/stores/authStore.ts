@@ -19,22 +19,19 @@ export interface AuthResponse {
 }
 
 export interface AuthState {
-  // State
   user: User | null;
   accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  isInitialized: boolean; // New: track if we've completed initial auth check
-  error: string | null; // New: track auth errors
+  isInitialized: boolean;
+  error: string | null;
 
-  // State setters
   setUser: (user: User | null) => void;
   setAccessToken: (token: string | null) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   clearError: () => void;
 
-  // Auth operations
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, firstName?: string, lastName?: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -46,23 +43,18 @@ export interface AuthState {
   enableTwoFactor: (enabled: boolean) => Promise<void>;
   getTwoFactorStatus: () => Promise<any>;
   
-  // Manual refresh for testing
   manualRefresh: () => Promise<void>;
   
-  // Initialize auth state
   initialize: () => Promise<void>;
   
-  // Clear all auth data
   clear: () => void;
   
-  // Force reset auth state (for debugging)
   forceReset: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
-      // Initial state
       user: null,
       accessToken: null,
       isAuthenticated: false,
@@ -70,14 +62,12 @@ export const useAuthStore = create<AuthState>()(
       isInitialized: false,
       error: null,
 
-      // State setters
       setUser: (user: User | null) => {
         set({ user, isAuthenticated: !!user });
       },
 
       setAccessToken: (token: string | null) => {
         set({ accessToken: token });
-        // Update the auth service token
         authService.setAccessTokenExternal(token);
       },
 
@@ -93,7 +83,6 @@ export const useAuthStore = create<AuthState>()(
         set({ error: null });
       },
 
-      // Auth operations
       login: async (email: string, password: string) => {
         set({ isLoading: true, error: null });
         try {
@@ -164,7 +153,6 @@ export const useAuthStore = create<AuthState>()(
             error: null,
           });
         } catch (error) {
-          // If refresh fails, clear the auth state
           get().clear();
           throw error;
         }
@@ -253,7 +241,6 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      // Manual refresh for testing
       manualRefresh: async () => {
         console.log('🔄 Manual refresh triggered...');
         try {
@@ -272,11 +259,9 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      // Initialize auth state from stored token or refresh token
       initialize: async () => {
         console.log('🚀 Starting auth initialization...');
         
-        // Prevent multiple simultaneous initializations
         if (get().isLoading && get().isInitialized) {
           console.log('⏭️ Auth already initializing, skipping...');
           return;
@@ -285,14 +270,12 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true, error: null });
         
         try {
-          // First, check if we have a stored access token
           const storedToken = authService.getAccessToken();
           console.log('🔍 Checking stored token:', storedToken ? 'Found' : 'Not found');
           
           if (storedToken) {
             try {
               console.log('🔐 Verifying stored token...');
-              // Try to verify the stored token by getting user profile
               const user = await authService.getProfile();
               set({
                 user,
@@ -306,11 +289,9 @@ export const useAuthStore = create<AuthState>()(
               return;
             } catch (error) {
               console.warn('❌ Stored token invalid, trying refresh token...', error);
-              // Stored token is invalid, try to use refresh token
             }
           }
           
-          // Check if we have a refresh token in cookies
           const hasRefresh = authService.hasRefreshToken();
           console.log('🍪 Checking refresh token:', hasRefresh ? 'Found' : 'Not found');
           
@@ -330,12 +311,10 @@ export const useAuthStore = create<AuthState>()(
               return;
             } catch (refreshError) {
               console.warn('❌ Refresh token failed:', refreshError);
-              // Refresh failed, clear auth state
               get().clear();
             }
           }
           
-          // No valid tokens found
           console.log('ℹ️ No valid tokens found, user not authenticated');
           set({ 
             isLoading: false, 
@@ -344,7 +323,6 @@ export const useAuthStore = create<AuthState>()(
             error: null,
           });
         } catch (error) {
-          // General error during initialization
           console.error('💥 Auth initialization failed:', error);
           get().clear();
           set({ 
@@ -355,7 +333,6 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      // Clear all auth data
       clear: () => {
         console.log('🧹 Clearing auth state...');
         set({
@@ -364,11 +341,9 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
           error: null,
         });
-        // Also clear the auth service token
         authService.setAccessTokenExternal(null);
       },
 
-      // Force reset auth state (for debugging)
       forceReset: () => {
         console.log('🔄 Force resetting auth state...');
         set({
@@ -380,19 +355,16 @@ export const useAuthStore = create<AuthState>()(
           error: null,
         });
         authService.setAccessTokenExternal(null);
-        // Clear localStorage
         localStorage.removeItem('auth-storage');
       },
     }),
     {
       name: 'auth-storage',
       storage: createJSONStorage(() => localStorage),
-      // Only persist user and accessToken, not loading states
       partialize: (state) => ({
         user: state.user,
         accessToken: state.accessToken,
       }),
-      // Rehydrate the auth service when restoring from storage
       onRehydrateStorage: () => (state) => {
         if (state?.accessToken) {
           authService.setAccessTokenExternal(state.accessToken);

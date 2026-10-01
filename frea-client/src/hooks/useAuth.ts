@@ -15,7 +15,6 @@ export function useAuth(): UseAuthReturn {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Check authentication status on mount
   useEffect(() => {
     const checkAuth = async () => {
       try {
@@ -24,7 +23,6 @@ export function useAuth(): UseAuthReturn {
           setUser(profile);
         }
       } catch (error) {
-        // User is not authenticated or token is invalid
         console.warn('Auth check failed:', error);
       } finally {
         setIsLoading(false);

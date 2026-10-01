@@ -7,14 +7,12 @@ export interface AuthError {
 
 export class AuthErrorHandler {
   private static errorMap: Record<string, AuthError> = {
-    // Validation errors
     'VALIDATION_ERROR': {
       code: 'VALIDATION_ERROR',
       message: 'Please check your input and try again.',
       suggestions: ['Ensure all required fields are filled', 'Check password requirements', 'Verify email format']
     },
     
-    // Authentication errors
     'INVALID_CREDENTIALS': {
       code: 'INVALID_CREDENTIALS',
       message: 'Invalid email or password.',
@@ -33,7 +31,6 @@ export class AuthErrorHandler {
       suggestions: ['Wait 15 minutes before trying again', 'Reset your password', 'Contact support if the issue persists']
     },
     
-    // Registration errors
     'USER_ALREADY_EXISTS': {
       code: 'USER_ALREADY_EXISTS',
       message: 'An account with this email already exists.',
@@ -52,7 +49,6 @@ export class AuthErrorHandler {
       suggestions: ['Check for typos', 'Ensure @ symbol is present', 'Verify domain is correct']
     },
     
-    // Token errors
     'TOKEN_EXPIRED': {
       code: 'TOKEN_EXPIRED',
       message: 'Your session has expired. Please sign in again.',
@@ -71,7 +67,6 @@ export class AuthErrorHandler {
       suggestions: ['Sign in with your credentials', 'Check your internet connection', 'Clear browser cookies']
     },
     
-    // Network errors
     'NETWORK_ERROR': {
       code: 'NETWORK_ERROR',
       message: 'Network connection error. Please check your internet connection.',
@@ -84,14 +79,12 @@ export class AuthErrorHandler {
       suggestions: ['Try again in a few moments', 'Check if the service is available', 'Contact support if the issue persists']
     },
     
-    // Rate limiting
     'RATE_LIMITED': {
       code: 'RATE_LIMITED',
       message: 'Too many requests. Please wait before trying again.',
       suggestions: ['Wait a few minutes', 'Try again later', 'Contact support if you need immediate assistance']
     },
     
-    // Google OAuth errors
     'GOOGLE_OAUTH_FAILED': {
       code: 'GOOGLE_OAUTH_FAILED',
       message: 'Google sign-in failed. Please try again.',
@@ -106,15 +99,12 @@ export class AuthErrorHandler {
   };
 
   static getError(error: any): AuthError {
-    // If it's already an AuthError, return it
     if (error && typeof error === 'object' && 'code' in error) {
       return error as AuthError;
     }
 
-    // Extract error message
     const message = error?.message || error?.error || error?.toString() || 'An unexpected error occurred';
     
-    // Try to match error message to known error types
     const lowerMessage = message.toLowerCase();
     
     if (lowerMessage.includes('already exists') || lowerMessage.includes('user already exists')) {
@@ -153,7 +143,6 @@ export class AuthErrorHandler {
       return this.errorMap.GOOGLE_OAUTH_FAILED;
     }
     
-    // Default error
     return {
       code: 'UNKNOWN_ERROR',
       message: message,
@@ -164,12 +153,10 @@ export class AuthErrorHandler {
   static getFieldError(error: any, field: string): string | null {
     const authError = this.getError(error);
     
-    // Check if error is related to a specific field
     if (authError.field === field) {
       return authError.message;
     }
     
-    // Check if error message mentions the field
     const lowerMessage = authError.message.toLowerCase();
     const lowerField = field.toLowerCase();
     
@@ -196,13 +183,13 @@ export class AuthErrorHandler {
     
     switch (authError.code) {
       case 'RATE_LIMITED':
-        return 60000; // 1 minute
+        return 60000;
       case 'NETWORK_ERROR':
-        return 5000; // 5 seconds
+        return 5000;
       case 'SERVER_ERROR':
-        return 10000; // 10 seconds
+        return 10000;
       default:
-        return 0; // No retry
+        return 0;
     }
   }
 }

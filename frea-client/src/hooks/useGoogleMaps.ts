@@ -20,7 +20,6 @@ export function useGoogleMaps(): GoogleMapsState {
 
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
     
-    // Debug logging
     console.log('API Key check:', {
       hasApiKey: !!apiKey,
       apiKeyLength: apiKey?.length || 0,
@@ -37,12 +36,10 @@ export function useGoogleMaps(): GoogleMapsState {
     setState(prev => ({ ...prev, isLoading: true }));
     setState(prev => ({ ...prev, error: null }));
 
-    // Check if script is already loaded
     const existingScript = document.querySelector('script[src*="maps.googleapis.com"]');
     if (existingScript) {
       console.log('Google Maps script already exists, checking if API is ready...');
       
-      // Wait a bit for the API to be fully ready
       const checkApiReady = () => {
         if (window.google?.maps) {
           console.log('Google Maps API is ready from existing script');
@@ -69,7 +66,6 @@ export function useGoogleMaps(): GoogleMapsState {
     script.onload = () => {
       console.log('Google Maps script loaded successfully');
       
-      // Wait for the API to be fully ready
       const checkApiReady = () => {
         if (window.google?.maps) {
           console.log('window.google available:', !!window.google);
@@ -82,7 +78,6 @@ export function useGoogleMaps(): GoogleMapsState {
         }
       };
       
-      // Start checking after a short delay
       setTimeout(checkApiReady, 100);
     };
 

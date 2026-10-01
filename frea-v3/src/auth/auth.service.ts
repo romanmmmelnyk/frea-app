@@ -34,7 +34,6 @@ export class AuthService {
   async signup(signupDto: SignupDto): Promise<AuthResponseDto> {
     const { email, password, firstName, lastName } = signupDto;
 
-    // Check if user already exists
     const existingUser = await this.prisma.user.findUnique({
       where: { email },
     });
@@ -43,10 +42,8 @@ export class AuthService {
       throw new ConflictException('User with this email already exists');
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Create user
     const user = await this.prisma.user.create({
       data: {
         email,
@@ -57,14 +54,12 @@ export class AuthService {
       },
     });
 
-    // Generate tokens
     const accessToken = this.jwtService.sign({ sub: user.id, email: user.email });
     const refreshToken = this.jwtService.sign(
       { sub: user.id, email: user.email },
       { expiresIn: '7d' }
     );
 
-    // Store refresh token
     await this.prisma.user.update({
       where: { id: user.id },
       data: { refreshToken },
@@ -79,7 +74,6 @@ export class AuthService {
   async handleGoogleOAuth(profile: any): Promise<AuthResponseDto> {
     const { email, firstName, lastName, avatar, googleId } = profile;
 
-    // Check if user already exists by email or googleId
     let user = await this.prisma.user.findFirst({
       where: {
         OR: [
@@ -90,7 +84,6 @@ export class AuthService {
     });
 
     if (!user) {
-      // Create new user from Google OAuth
       user = await this.prisma.user.create({
         data: {
           email,
@@ -102,7 +95,6 @@ export class AuthService {
         },
       });
     } else if (!user.googleId) {
-      // Link existing email user with Google OAuth
       user = await this.prisma.user.update({
         where: { id: user.id },
         data: {
@@ -114,14 +106,12 @@ export class AuthService {
       });
     }
 
-    // Generate tokens
     const accessToken = this.jwtService.sign({ sub: user.id, email: user.email });
     const refreshToken = this.jwtService.sign(
       { sub: user.id, email: user.email },
       { expiresIn: '7d' }
     );
 
-    // Store refresh token
     await this.prisma.user.update({
       where: { id: user.id },
       data: { refreshToken },
@@ -136,7 +126,6 @@ export class AuthService {
   async login(loginDto: LoginDto): Promise<AuthResponseDto> {
     const { email, password } = loginDto;
 
-    // Find user
     const user = await this.prisma.user.findUnique({
       where: { email },
     });
@@ -145,25 +134,21 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // Check if user has a password (not OAuth-only user)
     if (!user.password) {
       throw new UnauthorizedException('This account requires Google OAuth login');
     }
 
-    // Verify password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // Generate tokens
     const accessToken = this.jwtService.sign({ sub: user.id, email: user.email });
     const refreshToken = this.jwtService.sign(
       { sub: user.id, email: user.email },
       { expiresIn: '7d' }
     );
 
-    // Store refresh token
     await this.prisma.user.update({
       where: { id: user.id },
       data: { refreshToken },
@@ -191,14 +176,12 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    // Generate new tokens
     const accessToken = this.jwtService.sign({ sub: user.id, email: user.email });
     const refreshToken = this.jwtService.sign(
       { sub: user.id, email: user.email },
       { expiresIn: '7d' }
     );
 
-    // Store new refresh token
     await this.prisma.user.update({
       where: { id: user.id },
       data: { refreshToken },
@@ -217,7 +200,6 @@ export class AuthService {
   }
 
   async updateProfile(userId: string, updateData: { firstName?: string; lastName?: string; phoneNumber?: string; avatar?: string }): Promise<any> {
-    // If updating avatar, delete old avatar first
     if (updateData.avatar) {
       const currentUser = await this.prisma.user.findUnique({
         where: { id: userId },
@@ -248,23 +230,19 @@ export class AuthService {
         encoding: file.encoding
       });
 
-      // Check if we have a valid file object
       if (!file) {
         throw new BadRequestException('No file received');
       }
 
-      // Check if we have the essential file properties
       if (!file.originalname || !file.mimetype) {
         throw new BadRequestException('Invalid file data received');
       }
 
-      // Validate the uploaded file
       const isValidFile = await this.fileUploadService.validateFile(file);
       if (!isValidFile) {
         throw new BadRequestException('Invalid file format or size. Please upload a JPG or PNG image under 5MB.');
       }
 
-      // Generate filename if multer didn't provide one
       let filename = file.filename;
       if (!filename) {
         const ext = file.originalname.split('.').pop();
@@ -274,7 +252,6 @@ export class AuthService {
 
       console.log('✅ File validation passed, filename:', filename);
 
-      // Delete old avatar if exists
       const currentUser = await this.prisma.user.findUnique({
         where: { id: userId },
         select: { avatar: true }
@@ -285,7 +262,6 @@ export class AuthService {
         await this.fileUploadService.deleteAvatar(currentUser.avatar);
       }
 
-      // Update user with new avatar
       console.log('💾 Updating user with new avatar:', filename);
       const updatedUser = await this.prisma.user.update({
         where: { id: userId },
@@ -297,7 +273,6 @@ export class AuthService {
     } catch (error) {
       console.error('💥 Avatar upload error in service:', error);
       
-      // Clean up the uploaded file if there was an error
       if (file && file.filename) {
         try {
           await this.fileUploadService.deleteAvatar(file.filename);
@@ -317,21 +292,18 @@ export class AuthService {
 
   async deleteFile(filePath: string): Promise<void> {
     try {
-      // Extract filename and delete
       const filename = filePath.split('/').pop();
       if (filename) {
         await this.fileUploadService.deleteAvatar(filename);
       }
     } catch (error) {
       console.error('Failed to delete file:', error);
-      // Don't throw error for cleanup failures
     }
   }
 
   async setupTwoFactor(userId: string, setupDto: SetupTwoFactorDto): Promise<TwoFactorStatusDto> {
     const { phoneNumber } = setupDto;
 
-    // Check if phone number is already in use by another user
     const existingUser = await this.prisma.user.findFirst({
       where: {
         phoneNumber,
@@ -343,16 +315,14 @@ export class AuthService {
       throw new ConflictException('This phone number is already registered with another account');
     }
 
-    // Generate a secret for 2FA (we'll use this later for SMS codes)
     const twoFactorSecret = randomBytes(32).toString('hex');
 
-    // Update user with phone number and 2FA secret
     const user = await this.prisma.user.update({
       where: { id: userId },
       data: {
         phoneNumber,
         twoFactorSecret,
-        twoFactorEnabled: false, // Will be enabled after verification
+        twoFactorEnabled: false,
       },
     });
 
@@ -367,7 +337,6 @@ export class AuthService {
     const { enabled } = enableDto;
 
     if (enabled) {
-      // Check if user has phone number set up
       const user = await this.prisma.user.findUnique({
         where: { id: userId },
       });
@@ -377,7 +346,6 @@ export class AuthService {
       }
     }
 
-    // Update 2FA status
     const user = await this.prisma.user.update({
       where: { id: userId },
       data: {

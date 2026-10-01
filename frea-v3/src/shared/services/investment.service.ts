@@ -1,29 +1,23 @@
 import { Injectable } from '@nestjs/common';
 
 export interface InvestmentAnalysis {
-  // Core financial metrics
-  grossYield: number; // Annual rent / Purchase price * 100
-  netYield: number; // (Annual rent - Annual expenses) / Purchase price * 100
-  monthlyCashFlow: number; // Monthly rent - Monthly expenses
-  annualCashFlow: number; // Annual rent - Annual expenses
+  grossYield: number;
+  netYield: number;
+  monthlyCashFlow: number;
+  annualCashFlow: number;
 
-  // Break-even analysis
-  breakEvenYears: number; // How long to recover purchase price
-  monthlyBreakEven: number; // Minimum rent needed to break even
+  breakEvenYears: number;
+  monthlyBreakEven: number;
 
-  // ROI projections
-  fiveYearROI: number; // Projected 5-year return including appreciation
-  tenYearROI: number; // Projected 10-year return including appreciation
+  fiveYearROI: number;
+  tenYearROI: number;
 
-  // Risk assessment
   riskLevel: 'Low' | 'Medium' | 'High';
   riskFactors: string[];
 
-  // Investment recommendation
   recommendation: 'Excellent' | 'Good' | 'Average' | 'Poor' | 'Avoid';
   reasoning: string[];
 
-  // Data quality
   dataReliability: 'High' | 'Medium' | 'Low';
   missingData: string[];
 }
@@ -32,10 +26,10 @@ export interface InvestmentInputs {
   purchasePrice: number;
   monthlyRent: number;
   annualExpenses: number;
-  expectedAppreciation: number; // Annual % growth
-  holdingPeriod: number; // Years to hold
-  depositPercentage: number; // % deposit (affects mortgage costs)
-  interestRate: number; // Mortgage interest rate
+  expectedAppreciation: number;
+  holdingPeriod: number;
+  depositPercentage: number;
+  interestRate: number;
 }
 
 @Injectable()
@@ -51,7 +45,6 @@ export class InvestmentService {
       `\x1b[1m\x1b[34m💰 Calculating investment returns for ${propertyType} in ${area}, ${city}\x1b[0m`,
     );
 
-    // Validate inputs
     if (!purchasePrice || !monthlyRent) {
       return this.createErrorAnalysis('Missing price or rent data');
     }
@@ -60,7 +53,6 @@ export class InvestmentService {
       return this.createErrorAnalysis('Invalid price or rent values');
     }
 
-    // Calculate annual values
     const annualRent = monthlyRent * 12;
     const annualExpenses = this.calculateAnnualExpenses(
       purchasePrice,
@@ -69,20 +61,16 @@ export class InvestmentService {
       city,
     );
 
-    // Core yield calculations
     const grossYield = (annualRent / purchasePrice) * 100;
     const netYield = ((annualRent - annualExpenses) / purchasePrice) * 100;
 
-    // Cash flow calculations
     const monthlyCashFlow = monthlyRent - annualExpenses / 12;
     const annualCashFlow = annualRent - annualExpenses;
 
-    // Break-even analysis
     const breakEvenYears =
       annualExpenses > 0 ? purchasePrice / annualCashFlow : 0;
     const monthlyBreakEven = annualExpenses / 12;
 
-    // ROI projections with realistic appreciation
     const expectedAppreciation = this.getExpectedAppreciation(area, city);
     const fiveYearROI = this.calculateProjectedROI(
       purchasePrice,
@@ -97,7 +85,6 @@ export class InvestmentService {
       10,
     );
 
-    // Risk assessment
     const riskLevel = this.assessRiskLevel(
       grossYield,
       netYield,
@@ -113,7 +100,6 @@ export class InvestmentService {
       city,
     );
 
-    // Investment recommendation
     const recommendation = this.generateRecommendation(
       grossYield,
       netYield,
@@ -129,7 +115,6 @@ export class InvestmentService {
       riskLevel,
     );
 
-    // Data quality assessment
     const dataReliability = this.assessDataReliability(
       purchasePrice,
       monthlyRent,
@@ -166,24 +151,19 @@ export class InvestmentService {
     return result;
   }
 
-  // Calculate realistic annual expenses based on property value and location
   private calculateAnnualExpenses(
     purchasePrice: number,
     monthlyRent: number,
     area: string,
     city: string,
   ): number {
-    // Base expenses as percentage of property value (realistic UK averages)
-    const baseExpenses = purchasePrice * 0.025; // 2.5% of property value
+    const baseExpenses = purchasePrice * 0.025;
 
-    // Location-specific adjustments
     let locationMultiplier = 1.0;
 
     if (city === 'London') {
-      // London has higher service charges, maintenance costs
       locationMultiplier = 1.3;
 
-      // Premium areas have higher costs
       if (
         [
           'Westminster',
@@ -199,38 +179,29 @@ export class InvestmentService {
         city,
       )
     ) {
-      // Major cities have moderate costs
       locationMultiplier = 1.1;
     } else {
-      // Smaller cities have lower costs
       locationMultiplier = 0.9;
     }
 
-    // Property type adjustments
     let propertyMultiplier = 1.0;
     if (area === 'Westminster' || area === 'Kensington and Chelsea') {
-      // Luxury properties have higher maintenance
       propertyMultiplier = 1.2;
     }
 
     const adjustedExpenses =
       baseExpenses * locationMultiplier * propertyMultiplier;
 
-    // Ensure expenses don't exceed 80% of rent (unrealistic scenario)
     const maxExpenses = monthlyRent * 12 * 0.8;
     return Math.min(adjustedExpenses, maxExpenses);
   }
 
-  // Get realistic appreciation rates based on location and market conditions
   private getExpectedAppreciation(area: string, city: string): number {
-    // Base UK average: 3-4% annually
-    let baseRate = 0.035; // 3.5%
+    let baseRate = 0.035;
 
     if (city === 'London') {
-      // London has historically higher appreciation
-      baseRate = 0.045; // 4.5%
+      baseRate = 0.045;
 
-      // Premium areas have higher growth potential
       if (
         [
           'Westminster',
@@ -239,49 +210,38 @@ export class InvestmentService {
           'Islington',
         ].includes(area)
       ) {
-        baseRate = 0.055; // 5.5%
+        baseRate = 0.055;
       } else if (
         ['Hackney', 'Tower Hamlets', 'Southwark', 'Lambeth'].includes(area)
       ) {
-        // Up-and-coming areas
-        baseRate = 0.05; // 5.0%
+        baseRate = 0.05;
       }
     } else if (['Manchester', 'Birmingham', 'Leeds'].includes(city)) {
-      // Major regional cities
-      baseRate = 0.04; // 4.0%
+      baseRate = 0.04;
     } else if (['Liverpool', 'Newcastle', 'Sheffield'].includes(city)) {
-      // Other major cities
-      baseRate = 0.035; // 3.5%
+      baseRate = 0.035;
     } else {
-      // Smaller cities and towns
-      baseRate = 0.03; // 3.0%
+      baseRate = 0.03;
     }
 
-    // Conservative adjustment for current market conditions
-    return baseRate * 0.8; // 20% reduction for conservative estimates
+    return baseRate * 0.8;
   }
 
-  // Calculate projected ROI including appreciation and cash flow
   private calculateProjectedROI(
     purchasePrice: number,
     annualCashFlow: number,
     appreciationRate: number,
     years: number,
   ): number {
-    // Future property value
     const futureValue = purchasePrice * Math.pow(1 + appreciationRate, years);
 
-    // Total cash flow over period
     const totalCashFlow = annualCashFlow * years;
 
-    // Total return
     const totalReturn = futureValue - purchasePrice + totalCashFlow;
 
-    // ROI as percentage
     return (totalReturn / purchasePrice) * 100;
   }
 
-  // Assess investment risk level
   private assessRiskLevel(
     grossYield: number,
     netYield: number,
@@ -291,36 +251,33 @@ export class InvestmentService {
   ): 'Low' | 'Medium' | 'High' {
     let riskScore = 0;
 
-    // Yield-based risk
     if (grossYield >= 6.0)
-      riskScore += 0; // Low risk
+      riskScore += 0;
     else if (grossYield >= 4.5)
-      riskScore += 1; // Medium risk
+      riskScore += 1;
     else if (grossYield >= 3.0)
-      riskScore += 2; // Higher risk
-    else riskScore += 3; // High risk
+      riskScore += 2;
+    else riskScore += 3;
 
-    // Cash flow risk
     if (monthlyCashFlow > 0)
-      riskScore += 0; // Positive cash flow
+      riskScore += 0;
     else if (monthlyCashFlow > -500)
-      riskScore += 1; // Small negative
+      riskScore += 1;
     else if (monthlyCashFlow > -1000)
-      riskScore += 2; // Moderate negative
-    else riskScore += 3; // Large negative
+      riskScore += 2;
+    else riskScore += 3;
 
-    // Location risk
     if (
       city === 'London' &&
       ['Westminster', 'Kensington and Chelsea', 'Camden'].includes(area)
     ) {
-      riskScore += 0; // Premium London - low risk
+      riskScore += 0;
     } else if (city === 'London') {
-      riskScore += 1; // London - moderate risk
+      riskScore += 1;
     } else if (['Manchester', 'Birmingham', 'Leeds'].includes(city)) {
-      riskScore += 1; // Major cities - moderate risk
+      riskScore += 1;
     } else {
-      riskScore += 2; // Smaller cities - higher risk
+      riskScore += 2;
     }
 
     if (riskScore <= 1) return 'Low';
@@ -328,7 +285,6 @@ export class InvestmentService {
     return 'High';
   }
 
-  // Identify specific risk factors
   private identifyRiskFactors(
     grossYield: number,
     netYield: number,
@@ -365,7 +321,6 @@ export class InvestmentService {
     return factors;
   }
 
-  // Generate investment recommendation
   private generateRecommendation(
     grossYield: number,
     netYield: number,
@@ -401,7 +356,6 @@ export class InvestmentService {
     return 'Avoid';
   }
 
-  // Generate reasoning for recommendation
   private generateReasoning(
     grossYield: number,
     netYield: number,
@@ -459,7 +413,6 @@ export class InvestmentService {
     return reasons;
   }
 
-  // Assess data reliability
   private assessDataReliability(
     purchasePrice: number,
     monthlyRent: number,
@@ -468,7 +421,7 @@ export class InvestmentService {
   ): 'High' | 'Medium' | 'Low' {
     if (purchasePrice > 0 && monthlyRent > 0 && area && city) {
       if (city === 'London' && area !== 'unknown') {
-        return 'High'; // London borough data is most reliable
+        return 'High';
       } else if (
         [
           'Manchester',
@@ -478,15 +431,14 @@ export class InvestmentService {
           'Newcastle',
         ].includes(city)
       ) {
-        return 'Medium'; // Major cities have good data
+        return 'Medium';
       } else {
-        return 'Medium'; // Other cities have moderate data
+        return 'Medium';
       }
     }
     return 'Low';
   }
 
-  // Identify missing or unreliable data
   private identifyMissingData(
     purchasePrice: number,
     monthlyRent: number,
@@ -514,7 +466,6 @@ export class InvestmentService {
     return missing;
   }
 
-  // Create error analysis when data is insufficient
   private createErrorAnalysis(error: string): InvestmentAnalysis {
     return {
       grossYield: 0,

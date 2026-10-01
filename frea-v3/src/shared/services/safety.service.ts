@@ -13,14 +13,13 @@ export class SafetyService {
     string,
     { data: CrimeDataResponse; timestamp: number }
   >();
-  private readonly CACHE_TTL = 30 * 24 * 60 * 60 * 1000; // 30 days in milliseconds
+  private readonly CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
 
   async getSafetyEstimate(
     lat: number,
     lon: number,
     city?: string,
   ): Promise<CrimeDataResponse> {
-    // 🚀 OPTIMIZATION: Skip Police.uk API for non-London cities
     if (city && city !== 'London') {
       console.log(
         `\x1b[33m🚨 Safety: Skipping crime data for non-London city: ${city}\x1b[0m`,
@@ -62,20 +61,16 @@ export class SafetyService {
     month?: string,
   ): Promise<CrimeDataResponse> {
     try {
-      // Round coordinates to 3 decimal places for grid cell (cache key only)
       const cellLat = Math.round(lat * 1000) / 1000;
       const cellLng = Math.round(lng * 1000) / 1000;
 
-      // Get latest available month from Police.uk API
       const latestAvailableMonth = await this.getLatestAvailableMonth();
 
-      // Determine month to use (clamp to latest available)
       let monthUsed = month;
       if (!monthUsed || monthUsed > latestAvailableMonth) {
         monthUsed = latestAvailableMonth;
       }
 
-      // Check cache first using the actual monthUsed
       const cachedResult = await this.getCachedCrimeData(
         cellLat,
         cellLng,
@@ -95,30 +90,24 @@ export class SafetyService {
         `Cache miss for cell: ${cellLat}, ${cellLng}, month: ${monthUsed}`,
       );
 
-      // Fetch crime data with fallback strategy
       const fallbackResult = await this.fetchCrimeDataWithFallback(
         lat,
         lng,
         monthUsed,
       );
 
-      // Use the actual month from fallback result
       monthUsed = fallbackResult.monthUsed;
 
-      // Process and aggregate the data
       const processedData = this.processCrimeData(fallbackResult.crimeData);
 
-      // Calculate risk level using simple thresholds (no database history)
       const riskLevel = this.calculateRiskLevel(processedData.totalCrimes);
 
-      // Calculate confidence using the actual monthUsed and backoff status
       const confidence = this.calculateConfidence(
         monthUsed,
         latestAvailableMonth,
         fallbackResult.backoffHappened,
       );
 
-      // Save to cache using the actual monthUsed
       await this.saveToCache(cellLat, cellLng, monthUsed, {
         monthUsed,
         latestAvailableMonth,
@@ -167,7 +156,6 @@ export class SafetyService {
         throw new Error('Invalid response format from Police.uk API');
       }
 
-      // Handle both string arrays and object arrays with date property
       const dates: string[] = datesResponse.map((item: any) => {
         if (typeof item === 'string') {
           return item;
@@ -182,10 +170,8 @@ export class SafetyService {
         throw new Error('No dates available from Police.uk API');
       }
 
-      // Sort by actual date (YYYY-MM format sorts correctly)
       dates.sort();
 
-      // Return the most recent date
       const latestDate = dates[dates.length - 1];
       this.logger.log(
         `Latest available month from Police.uk API: ${latestDate}`,
@@ -194,7 +180,6 @@ export class SafetyService {
       return latestDate;
     } catch (error) {
       this.logger.error('Error fetching latest available month', error);
-      // Fallback to a known working month
       return '2024-12';
     }
   }
@@ -209,7 +194,6 @@ export class SafetyService {
     const monthUsed = month;
 
     try {
-      // 🚀 OPTIMIZATION: Try point query first with original coordinates
       let crimeData = await this.fetchFromPoliceUk(lat, lng, month);
 
       if (crimeData && crimeData.length > 0) {
@@ -219,7 +203,6 @@ export class SafetyService {
 
       notes.push('Point query returned no data, trying polygon fallback');
 
-      // 🚀 OPTIMIZATION: Try polygon fallback (~200-300m square) with original coordinates
       try {
         crimeData = await this.fetchFromPoliceUkWithPolygon(lat, lng, month);
 
@@ -235,7 +218,6 @@ export class SafetyService {
         notes.push('Polygon fallback failed');
       }
 
-      // 🚀 OPTIMIZATION: Skip month backoff for speed - just return empty result
       notes.push(
         'Skipping month backoff for performance - returning empty result',
       );
@@ -274,7 +256,7 @@ export class SafetyService {
       return data;
     } catch (error) {
       this.logger.error('Error fetching from Police.uk API (point)', error);
-      throw error; // Re-throw to trigger fallback
+      throw error;
     }
   }
 
@@ -284,12 +266,9 @@ export class SafetyService {
     month: string,
   ): Promise<PoliceUkCrimeResponse[]> {
     try {
-      // Create a ~200-300m square polygon around the point
-      // 0.002 degrees ≈ 200-300m at typical latitudes
       const dLat = 0.002;
       const dLng = 0.002;
 
-      // Build 5-point polygon (close the ring by repeating first vertex)
       const poly = `${lat - dLat},${lng - dLng}:${lat - dLat},${lng + dLng}:${lat + dLat},${lng + dLng}:${lat + dLat},${lng - dLng}:${lat - dLng}:${lat - dLng}`;
 
       const url = `${this.POLICE_UK_BASE_URL}/crimes-street/all-crime?poly=${poly}&date=${month}`;
@@ -314,7 +293,7 @@ export class SafetyService {
       return data;
     } catch (error) {
       this.logger.error('Error fetching from Police.uk API (polygon)', error);
-      throw error; // Re-throw to trigger fallback
+      throw error;
     }
   }
 
@@ -329,7 +308,6 @@ export class SafetyService {
       violent_crime: number;
     };
   } {
-    // Group crimes by type and count
     const crimeCounts = new Map<string, number>();
 
     crimes.forEach((crime) => {
@@ -337,14 +315,12 @@ export class SafetyService {
       crimeCounts.set(category, (crimeCounts.get(category) || 0) + 1);
     });
 
-    // Convert to array format and sort by count (descending)
     const byType = Array.from(crimeCounts.entries())
       .map(([type, count]) => ({ type, count }))
       .sort((a, b) => b.count - a.count);
 
     const totalCrimes = crimes.length;
 
-    // Extract highlights
     const highlights = {
       bicycle_theft: crimeCounts.get('bicycle-theft') || 0,
       vehicle_crime: crimeCounts.get('vehicle-crime') || 0,
@@ -361,7 +337,6 @@ export class SafetyService {
   }
 
   private calculateRiskLevel(totalCrimes: number): 'Low' | 'Medium' | 'High' {
-    // Simple thresholds without database history
     if (totalCrimes < 25) return 'Low';
     if (totalCrimes <= 80) return 'Medium';
     return 'High';
@@ -372,19 +347,16 @@ export class SafetyService {
     latestAvailableMonth: string,
     backoffHappened: boolean,
   ): number {
-    let confidence = 0.6; // Base confidence
+    let confidence = 0.6;
 
-    // +0.2 if using latest available month (regardless of backoff)
     if (monthUsed === latestAvailableMonth) {
       confidence += 0.2;
     }
 
-    // -0.1 if backoff happened
     if (backoffHappened) {
       confidence -= 0.1;
     }
 
-    // Clamp to 0..1 and round to 2 decimal places to avoid floating point issues
     return Math.round(Math.max(0, Math.min(1, confidence)) * 100) / 100;
   }
 
@@ -401,10 +373,8 @@ export class SafetyService {
         return null;
       }
 
-      // Check if cache is still valid (30 days TTL)
       const now = Date.now();
       if (now - cached.timestamp > this.CACHE_TTL) {
-        // Cache expired, remove it
         this.crimeCache.delete(cacheKey);
         return null;
       }
@@ -433,7 +403,6 @@ export class SafetyService {
       );
     } catch (error) {
       this.logger.error('Error saving crime data to cache', error);
-      // Don't fail the request if caching fails
     }
   }
 }

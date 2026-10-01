@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
     container_name: frea-postgres
@@ -22,7 +21,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Backend API (frea-v3)
   backend:
     build:
       context: ./frea-v3
@@ -47,7 +45,6 @@ services:
       - frea-network
     command: npm run start:dev
 
-  # Frontend (frea-client)
   frontend:
     build:
       context: ./frea-client

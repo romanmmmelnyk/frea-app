@@ -1,4 +1,3 @@
-/* Card Base */
 .card {
   background-color: var(--color-surface-base);
   border: 1px solid var(--color-surface-divider);
@@ -27,7 +26,6 @@
   box-shadow: 0 0 0 3px rgba(79, 86, 229, 0.1);
 }
 
-/* Card Variants */
 .card-subtle {
   background-color: var(--color-surface-subtle);
 }
@@ -49,7 +47,6 @@
   border-width: 2px;
 }
 
-/* Card Header */
 .card-header {
   padding: 1.5rem;
   border-bottom: 1px solid var(--color-surface-divider);
@@ -75,7 +72,6 @@
   margin-top: 0.75rem;
 }
 
-/* Card Body */
 .card-body {
   padding: 1.5rem;
 }
@@ -88,7 +84,6 @@
   padding: 2rem;
 }
 
-/* Card Footer */
 .card-footer {
   padding: 1.5rem;
   border-top: 1px solid var(--color-surface-divider);
@@ -102,7 +97,6 @@
   justify-content: flex-end;
 }
 
-/* Card Content */
 .card-content {
   display: flex;
   flex-direction: column;
@@ -117,7 +111,6 @@
   gap: 1.5rem;
 }
 
-/* Card Grid */
 .card-grid {
   display: grid;
   gap: 1.5rem;
@@ -135,7 +128,6 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
-/* Card with Icon */
 .card-with-icon {
   display: flex;
   align-items: flex-start;
@@ -182,7 +174,6 @@
   color: white;
 }
 
-/* Card Stats */
 .card-stat {
   text-align: center;
   padding: 1.5rem;
@@ -222,7 +213,6 @@
   color: var(--color-state-danger);
 }
 
-/* Card Feature */
 .card-feature {
   text-align: center;
   padding: 2rem 1.5rem;
@@ -303,7 +293,6 @@
   font-size: 0.875rem;
 }
 
-/* Card Actions */
 .card-actions {
   display: flex;
   gap: 0.75rem;
@@ -318,7 +307,6 @@
   width: 100%;
 }
 
-/* Card Responsive */
 @media (max-width: 768px) {
   .card-grid-2,
   .card-grid-3,
@@ -345,7 +333,6 @@
   }
 }
 
-/* Card Loading State */
 .card-loading {
   position: relative;
   overflow: hidden;
@@ -376,7 +363,6 @@
   }
 }
 
-/* Card Empty State */
 .card-empty {
   text-align: center;
   padding: 3rem 1.5rem;

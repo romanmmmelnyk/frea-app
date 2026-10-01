@@ -98,7 +98,6 @@ export function EmptyState({
   );
 }
 
-// Predefined empty states for common scenarios
 export function ChatEmptyState({ onNewChat }: { onNewChat: () => void }) {
   return (
     <EmptyState

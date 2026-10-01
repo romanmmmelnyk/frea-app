@@ -29,14 +29,12 @@ export function AddressPickerModal({
 }: AddressPickerModalProps) {
   const { isLoaded: isMapsLoaded, isLoading: isMapsLoading, error: mapsError } = useGoogleMaps();
   
-  // Debug logging
   console.log('AddressPickerModal state:', { isOpen, isMapsLoaded, isMapsLoading, mapsError });
   const { addressData, updateAddress, updatePostcode, resetAddress } = useAddressPicker();
   const { createChat } = useChatStore();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Handle escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -46,9 +44,7 @@ export function AddressPickerModal({
 
     if (isOpen) {
       document.addEventListener('keydown', handleEscape);
-      // Prevent body scroll when modal is open
       document.body.style.overflow = 'hidden';
-      // Reset address data when modal opens
       resetAddress();
     }
 
@@ -61,7 +57,6 @@ export function AddressPickerModal({
   const handleAddressSelect = (formattedAddress: string, lat: number, lng: number) => {
     updateAddress(formattedAddress, lat, lng);
     
-    // Reverse geocode to get postcode
     if (window.google?.maps) {
       const geocoder = new window.google.maps.Geocoder();
       const latLng = new window.google.maps.LatLng(lat, lng);
@@ -80,7 +75,6 @@ export function AddressPickerModal({
   const handleMarkerDrag = (lat: number, lng: number) => {
     console.log('Address selected:', { lat, lng });
     
-    // Reverse geocode to get address and postcode
     if (window.google?.maps) {
       const geocoder = new window.google.maps.Geocoder();
       const latLng = new window.google.maps.LatLng(lat, lng);
@@ -104,10 +98,9 @@ export function AddressPickerModal({
     
     setIsLoading(true);
     try {
-      // Extract city and country from the formatted address
       const addressParts = addressData.formattedAddress.split(', ');
-      const city = addressParts[addressParts.length - 2] || 'London'; // Default to London if can't extract
-      const country = addressParts[addressParts.length - 1] || 'United Kingdom'; // Default to UK
+      const city = addressParts[addressParts.length - 2] || 'London';
+      const country = addressParts[addressParts.length - 1] || 'United Kingdom';
       
       const newChat = await createChat({
         formattedAddress: addressData.formattedAddress,
@@ -127,24 +120,20 @@ export function AddressPickerModal({
     }
   };
 
-  // Don't render if not open
   if (!isOpen) return null;
 
   const modalContent = (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-[rgba(15,23,42,0.35)] backdrop-blur-[14px]"
         onClick={onClose}
       />
       
-      {/* Modal */}
       <div className={cn(
         "relative w-full max-w-3xl max-h-[80vh] bg-[rgba(255,255,255,0.72)] border border-[rgba(15,23,42,0.08)]",
         "rounded-xl shadow-lg flex flex-col",
         className
       )}>
-        {/* Close button */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/80 hover:bg-white/90 border border-[rgba(15,23,42,0.08)] shadow-sm transition-all duration-200 hover:shadow-md"
@@ -153,16 +142,13 @@ export function AddressPickerModal({
           <X className="w-5 h-5 text-[#0F172A]" />
         </button>
         
-        {/* Content area */}
         <div className="flex-1 flex flex-col p-3 md:p-4 min-h-0">
-          {/* Address Search Input */}
           <div className="mb-3 md:mb-4">
             <AddressInput 
               onAddressSelect={handleAddressSelect}
             />
           </div>
 
-          {/* Google Map */}
           {isMapsLoaded && !mapsError ? (
             <GoogleMapsErrorBoundary>
               <Suspense fallback={<div className="flex-1 flex items-center justify-center bg-[#F7F7FB] rounded-lg min-h-[300px]">
@@ -200,7 +186,6 @@ export function AddressPickerModal({
             </div>
           )}
 
-          {/* Address Display - Only show below the map */}
           {addressData.formattedAddress && (
             <div className="mt-4 md:mt-6 p-3 md:p-4 bg-[#F7F7FB] rounded-xl border border-[rgba(15,23,42,0.08)]">
               <h3 className="text-sm font-medium text-[rgba(15,23,42,0.72)] mb-2">Selected Address</h3>
@@ -212,7 +197,6 @@ export function AddressPickerModal({
           )}
         </div>
 
-        {/* Fixed Confirmation Panel */}
         <div className="flex-shrink-0 p-3 md:p-4 bg-white border-t border-[rgba(15,23,42,0.08)] rounded-b-xl">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
             <Button
@@ -235,7 +219,6 @@ export function AddressPickerModal({
     </div>
   );
 
-  // Render in portal
   if (typeof window !== 'undefined') {
     return createPortal(modalContent, document.body);
   }
